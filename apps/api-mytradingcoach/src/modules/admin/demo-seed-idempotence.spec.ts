@@ -10,6 +10,7 @@
  *  2. la purge reste scopée au user démo (aucun deleteMany sans userId) ;
  *  3. tous les trades générés tiennent dans la fenêtre « 1M » par défaut du dashboard.
  */
+import { tradingDay } from '../accounts/account-rules';
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest';
 
 // Chaque test lance le seed complet (hash du mot de passe + recherche du tirage) : sous la
@@ -157,6 +158,22 @@ describe('seedDemo — compte perdu (statistiques exclues dans la démo)', () =>
     // Un compte validé serait compté dans les chiffres et changerait ceux de la vitrine.
     expect(created['tradingAccount'].some((a) => a['status'] === 'PASSED')).toBe(false);
     expect(res.lostAccounts).toBe(2);
+  });
+
+  it('payout passé sur le seul compte funded Tradeify (#1248), daté d’une de ses séances', async () => {
+    const { prisma, created } = fakePrisma([]);
+    await seedDemo(prisma);
+    const accounts = created['tradingAccount'];
+    const i = accounts.findIndex((a) => a['label'] === 'Tradeify 50k · Funded');
+    const at = accounts[i]['lastPayoutAt'];
+    expect(at).toBeInstanceOf(Date);
+    const day = (at as Date).toISOString().slice(0, 10);
+    const sessionDays = created['trade']
+      .filter((t) => t['accountId'] === `tradingAccount-${i + 1}`)
+      .map((t) => tradingDay(t['tradedAt'] as Date));
+    expect(sessionDays).toContain(day);
+    expect(sessionDays.some((d) => d > day)).toBe(true);
+    expect(accounts.filter((a, k) => k !== i && a['lastPayoutAt'] != null)).toEqual([]);
   });
 
   it('chaque compte perdu a des trades, tous antérieurs à la fenêtre, en jour ouvré', async () => {

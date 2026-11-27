@@ -16,6 +16,7 @@ import { releaseGap } from '../eco-calendar/eco-calendar.gap';
 import { seedDemoPush } from './demo-data/push';
 import { DEMO_INCIDENT_ANALYSIS, LOST_DEMO_ACCOUNTS, buildLostDemoIncident, buildLostDemoTrades } from './demo-data/lost-accounts';
 import { newsShieldExample } from './demo-data/news-shield-example';
+import { DEMO_PAYOUT_ACCOUNT, demoPayoutDay, payoutDate } from './demo-data/payout';
 import { newsWindowStats } from '../debrief/debrief-news-window';
 
 /**
@@ -111,6 +112,8 @@ export async function seedTradingData(
       select: { id: true },
     })).map((p) => p.id),
   );
+  // Payout passé du compte funded (#1248) : plancher figé depuis le payout, cycle qui repart de là.
+  const payoutDay = demoPayoutDay(days);
   for (const a of DEMO_ACCOUNTS) {
     const created = await prisma.tradingAccount.create({
       data: {
@@ -119,6 +122,7 @@ export async function seedTradingData(
         startingBalance: a.startingBalance, profitTarget: a.profitTarget,
         maxDrawdown: a.maxDrawdown, drawdownType: a.drawdownType, currency: 'USD',
         propFirmPlanId: catalogPlans.has(a.propFirmPlanId) ? a.propFirmPlanId : null,
+        lastPayoutAt: a.key === DEMO_PAYOUT_ACCOUNT && payoutDay ? payoutDate(payoutDay) : null,
       },
     });
     accountIdByKey.set(a.key, created.id);
