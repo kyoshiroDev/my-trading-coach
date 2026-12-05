@@ -190,6 +190,8 @@ const robots = noindex
        ce booléen part, jamais le user-agent.
        Mode interne : ?internal=1 (localStorage mtc_internal) → ni visite ni étape envoyée depuis ce
        navigateur, badge « interne » affiché ; ?internal=0 annule.
+       Navigateur piloté par un programme (`navigator.webdriver`, robots qui se présentent comme un
+       vrai navigateur) → ni visite ni étape envoyée non plus, sans badge (#1363).
        Données fonctionnelles et anonymes : aucune dépendance au consentement GA4. -->
   <script is:inline define:vars={{ apiUrl: API_URL, inAppPattern: IN_APP_UA_PATTERN, internalKey: INTERNAL_STORAGE_KEY }}>
     (function () {
@@ -301,7 +303,9 @@ const robots = noindex
             } catch (e) {}
           });
         }
-        if (internal) return;
+        // Robot déguisé en navigateur (Chrome piloté, Playwright, Puppeteer) : pas compté (#1363).
+        var automated = navigator.webdriver === true;
+        if (internal || automated) return;
 
         var origin = {
           source: utm.utm_source || undefined,

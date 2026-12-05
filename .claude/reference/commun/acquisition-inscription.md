@@ -27,7 +27,11 @@
   campagne) ; `''` (visites) et `null` (inscrits) sont fusionnés en « non renseigné ». Le taux global visite → inscription ne compte que les
   sources ayant des visites (sinon les inscrits arrivés direct sur l'app le font dépasser 100 %).
 - `POST /public/visit` (public, 60/min/IP, toujours 204) : `{ path, source?, medium?, campaign?, entry }`. Robots
-  filtrés par User-Agent (`BOT_UA` dans `PublicService`), erreur base avalée et loggée.
+  filtrés par User-Agent (`BOT_UA` dans `PublicService`), erreur base avalée et loggée. Chemin qui n'est
+  pas une page (extension en fin de chemin : `.xml`, `.php`, `.txt`…) ignoré : un robot qui sonde un plan
+  de site tombe sur la 404, dont le script comptait une « visite » (#1363). Côté landing, un navigateur
+  piloté par un programme (`navigator.webdriver === true` : robots qui se présentent comme un vrai
+  Chrome) n'envoie ni visite ni étape, comme le mode interne mais sans badge (#1363).
   **Pas de cookie, pas d'IP stockée** (exemption CNIL) : ne pas y ajouter de donnée personnelle.
   `inApp?` (booléen, navigateur intégré Instagram/Facebook/TikTok détecté par la landing) : optionnel,
   absent → `false` (compatibilité avec une landing plus ancienne).
