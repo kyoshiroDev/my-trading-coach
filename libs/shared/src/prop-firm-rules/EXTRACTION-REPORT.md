@@ -247,6 +247,9 @@ Aucun plan en `needs_review`. Deux déductions à connaître :
 | DLL funded LucidFlex (option DLL ON) | Site : « DLL (Below Initial Trail) » 600 / 1 200 / 1 800 / 2 700 $ | Help center : DLL funded « Optional », non chiffrée | Montants du site, `needs_review` (comportement au-dessus du trail non documenté). |
 | Scaling du PA Apex Legacy | Carte de vente legacy-products : « Scaling: None » | Article Legacy PA Trading Rules (2026-07-31) : moitié des contrats jusqu'au safety net | Règle du help center : la carte décrit l'évaluation, le scaling ne vaut qu'en PA (support, 2026-10-05). Moitié arrondie à l'inférieur. |
 | Prix Apex « No Activation Fee » | 25K intraday affiché 690 $, plus cher que le 50K (490 $) | | Relevé tel quel dans `price.notes`. Probable anomalie d'affichage du prix barré. |
+| Objectif d'évaluation Top One Elite Access Static (#1241) | Article « Elite Access Static Evaluation Profit Target » (17889372) : 6 %, soit 1 500 / 3 000 / 6 000 / 9 000 $ | Carte Elite Access de l'accueil : 1 000 / 2 000 / 4 000 / 6 000 $ | Article dédié (comme pour la DLL Elite Daily), `needs_review`. Le catalogue Elite Access (trailing) est déjà à 6 %, comme ses propres articles : seule la carte de l'accueil diffère. |
+| Base de la DLL Top One Elite Access Static (#1241) | « Daily drawdown – what you need to know » (10907081) : solde de clôture de la veille | « Elite Access Static Daily Loss Limit » (17889371) : solde de début de journée | Objet DLL d'Elite Access gardé (`basis: equity`, cas prudent), `needs_review`. |
+| Limite d'achat des Static Trading Combines Topstep (#1238) | Page Labs, tableau 50K : « 5 per Trader » ; tableaux 100K / 150K : « 5 per month » | Page Labs, note générale : « 5 of each account per month » | Noté dans `notes`, sans effet sur les règles. |
 
 ## Règles qui n'entrent pas proprement dans le schéma
 
@@ -688,4 +691,83 @@ Champ `max_drawdown.locks_on_first_payout` ajouté et renseigné sur 92 phases, 
 | Tradeify | Select Flex 300K (v1 et actuel) | `approval` |
 | MyFundedFutures | Pro 50K / 100K / 150K | `approval` |
 
-Hors périmètre (règle laissée dans les notes) : Topstep, Funded Futures Family, TradeDay, MyFundedFutures Rapid, Tradeify Daily 300K, LucidPro / Daily / Direct, Top One X-Daily Spark.
+Hors périmètre (règle laissée dans les notes) : TradeDay, MyFundedFutures Rapid, Tradeify Daily 300K, LucidPro / Daily / Direct, Top One X-Daily Spark. Topstep et Funded Futures Family : modélisés depuis (#1247, section suivante).
+
+
+## Gel au premier payout : Topstep XFA et FFF Premier+ (#1247, 2026-11-27)
+
+Sources officielles relues le 2026-11-27 (lectures datées dans `veille/sources.json`) :
+
+| Firm | Phases | Règle lue | Déclencheur |
+|------|--------|-----------|-------------|
+| Topstep | XFA funded des 12 plans (Standard, Consistency, avec ou sans DLL ; 50K, 100K, 150K) | « What is the Maximum Loss Limit » et « Payout Policy » : après le premier payout (et chaque suivant), MLL fixé à 0 $, le solde de départ XFA. L'événement exact (demande, approbation, versement) n'est pas précisé. | `payout` |
+| Funded Futures Family | Premier+ funded, EOD et intraday (25K à 150K, 8 phases) | « Premier+ Payout Requirements » : à la première demande de payout, le drawdown remonte au solde de départ ; « Premier+ Drawdown » : jamais remis à zéro ensuite. | `request` |
+
+Niveau figé : celui déjà au catalogue (`locked_floor` = 0 $ pour les XFA, solde de départ pour Premier+), cohérent avec `locks_at − amount` (spec `payout-floor-lock.spec.ts`, 112 phases). Premier+ est passé « Labs » sur invitation le 2026-10-30 (mise à jour FFF du 11/11) : règle inchangée pour les comptes existants.
+
+## Top One Elite Access Static (#1241, 2026-11-27)
+
+Articles lus le 2026-11-27 : 17889367 (overview), 17889369 (MLL évaluation, statique), 17889370 (MLL funded, EOD trailing), 17889371 (DLL), 17889372 (objectif), 17889378 (payout), 10907081, 17635087 et l'accueil. Produit vendu (aucune mention d'invitation ni d'arrêt, mis en avant pendant le « Black November »). Seule différence annoncée avec Elite Access : le drawdown d'évaluation statique.
+
+- Ajout de 8 plans en `needs_review` : `toponefutures-elite-access-static-{25k,50k,100k,150k}` et `-static-nodll-*` (`plan_name: "Elite Access Static"`).
+- Évaluation : objectif 6 % (1 500 / 3 000 / 6 000 / 9 000 $), drawdown statique 1 000 / 2 000 / 3 000 / 4 000 $ (niveau fixe 24 000 / 48 000 / 97 000 / 146 000 $), contrôlé en temps réel sur l'equity (« checked in real time »), hard breach ; pas de DLL ; 1 jour minimum, 30 jours maximum, pas de consistance ; 1 / 3 / 5 / 7 minis, micros non publiés (`null`).
+- Funded, prix d'évaluation, resets et payout : copiés du plan Elite Access de même taille, conformes taille par taille aux articles Static (drawdown 1 000 / 2 000 / 3 000 / 3 500 $ figé à départ + 100 $, DLL 500 / 1 000 / 1 250 / 1 750 $, 5 jours d'au moins 200 / 250 / 300 / 350 $, coussin = `safety_net_balance`, plafond 1 000 / 1 500 / 2 000 / 2 500 $). Gel au premier payout aligné sur Elite Access (`locks_on_first_payout: "payout"`) : les articles Static n'en parlent pas, Top One n'annonce que l'évaluation comme différence, et sur un drawdown on retient le cas prudent (à confirmer, `needs_review`).
+- Prix : évaluation 39 $ ; activation 139 / 189 / 259 / 359 $ reprise de l'accueil Elite Access (l'article Static donne seulement la fourchette 139 à 359 $), à confirmer ; sans DLL : activation « environ 60 % plus chère », montant exact non publié (`null`).
+
+Catalogue à 346 plans (`prop-firms:validate`), 120 phases avec gel au premier payout (`payout-floor-lock.spec.ts`).
+
+## Topstep Static Trading Combines (Labs, #1238, 2026-11-27)
+
+Sources lues le 2026-11-27 : https://help.topstep.com/en/articles/15520357-topstep-labs (relue en entier par le vérificateur instruments, tableau par tableau) et l'article « What is the Maximum Loss Limit » (8284204). « Topstep Limited Products » (18515544) : 404. Produits Labs vendus à tous depuis la page Labs du Dashboard (« all now available for purchase any time »), mais drop limité : à passer en `discontinued` à la fin de la vente.
+
+- Ajout de 9 plans en `needs_review` : `topstep-static-{standard,consistency}-{25k,50k,100k,150k}` (« Static Trading Combine », parcours de payout au choix) et `topstep-static-daily-50k` (« Static Trading Combine Daily Payouts+ », drop #011). La DLL est obligatoire, pas une option : pas de variante `-dll`.
+- Combine : objectif 2 000 / 4 000 / 8 000 / 12 000 $, MLL statique 1 000 / 2 000 / 4 000 / 6 000 $ (niveau fixe), DLL 500 / 1 000 / 2 000 / 3 000 $, 2 / 4 / 10 / 15 minis (5 pour Daily Payouts+), consistance 55 %, 90 jours, inactivité 30 jours, pas de reset. Jours minimum non publiés (`null`).
+- XFA Static : départ 0 $, MLL statique sous 0 $ (même montant), DLL identique, parcours Standard ou Consistency (40 %, repris des autres tailles pour le 25K), scaling 25K aucun, 50K 2 / 3 / 4, 100K 3 / 4 / 5 / 10, 150K 3 / 4 / 5 / 10 / 15 minis (seuils non publiés, `tiers` à `null`). Règles de payout non publiées hors Daily Payouts+ (`null`, la politique XFA classique n'est pas confirmée pour Static) ; « Payout Cap » 4 000 / 8 000 / 10 000 / 12 000 $ dans `notes` (par payout ou à vie : non précisé). Daily Payouts+ : split 90/10, deux voies décrites dans `notes`, scaling du XFA 50K standard (« matches the standard $50K XFA scaling plan »).
+- Gel du MLL à 0 $ au premier payout : non modélisé (drawdown statique, hors de `payout-floor-lock.spec.ts` et de `drawdownFloor`), suivi dans #1310.
+- Prix : paiement unique 75 / 149 / 199 / 279 $ (149 $ pour Daily Payouts+), activation gratuite.
+
+Catalogue à 355 plans (`prop-firms:validate`, après #1241 et #1238).
+
+## Plans de même programme dans une firm (#1229, 2026-11-27)
+
+`prop-firms:validate` et un test de l'app (`prop-firm-plans.util.spec.ts`, sur le catalogue réel) refusent deux plans de même taille et même `programKey` (nom + options) dans une firm : le sélecteur et l'assistant de liaison n'en proposaient qu'un, sans message. Doublon trouvé : `elitetraderfunding-fast-track-eod-10k` et `-fast-track-static-10k`, tous deux « Fast Track » sans option (le drawdown statique ne peut pas s'exprimer dans `configuration.eval_drawdown`). Renommés « Fast Track End of Day » et « Fast Track Static », comme les autres plans de la firm ; ids inchangés (les comptes reliés gardent leur plan).
+
+## Earn2Trade TCP : objectif de passage au palier suivant (#1227, 2026-11-27)
+
+- Nouveau champ de phase `profit_target_role: 'advance'` : l'objectif fait passer au palier suivant et ne conditionne pas le retrait. La progression suit alors le payout (5 jours gagnants avant chaque retrait).
+- Renseigné sur les 6 phases funded Trader Career Path (`earn2trade-tcp-{25k,50k,100k}` et `earn2trade-tcp-nov02-{25k,50k,100k}`). Sources : article « What is the withdrawal policy » (5 jours gagnants avant chaque retrait, aucune condition d'objectif) et page Trader Career Path (« Profit Target to Advance »). Montants inchangés.
+- Phidias Eval-to-Live garde l'objectif comme condition du versement (« Switch to Live ») : pas de champ. Gauntlet Mini funded : pas d'objectif.
+
+## Lucid relu en entier (#858, 2026-11-28)
+
+- **Prix** : configurateur de lucidtrading.com lu dans Chrome (page protégée hors navigateur). Les 68 configurations publiques ont maintenant un prix catalogue (avant coupon). Le site affiche un coupon de 30 % partout et garde le prix barré de base même quand une option ajoute des frais : le prix catalogue d'une configuration = prix avec coupon / 0,7 (vérifié à la main sur le 25K Pro : 116 $ → 81,20 $ ; sans DLL 137 $ → 95,90 $). Direct inchangé (329 / 515 / 700 / 836 $). LucidMaxx (sur invitation) inchangé.
+- **Payouts à la demande** : le configurateur lie l'option au DLL (Pro, Flex, Daily) : DLL actif ⇔ payout à la demande ; noté sur chaque plan.
+- **LucidPro** : buffer à garder après le payout (`safety_net_basis: after_payout`, retiré de #1320) : l'article LucidPro Payouts donne « Minimum Balance for $500 Payout » = buffer + 500 $.
+- **31 articles du centre d'aide** : `dateModified` inchangé depuis la veille précédente, aucune autre règle chiffrée modifiée. Contradictions de la source déjà notées et laissées telles quelles (DLL du 25K Pro, consistency d'éval Daily 40 % ou 50 %, base de la LucidScale).
+- **Hors de ce relevé** (suivi à part) : configurations Daily DLL + funded EOD vendues par le configurateur mais absentes du catalogue (8 plans) ; nouvelle structure live, étapes 2 et 3 de LucidMaxx, détails des payouts à la demande (fenêtre 18:00 à 15:45 ET, trading suspendu après la demande).
+
+## Take Profit Trader, nouvelle gamme (lot 6a, #1344, 2026-11-28)
+
+- **Sources** : accueil takeprofittrader.com lu dans Chrome (cartes « 3 Paths to Daily Payouts », rendues en JavaScript) et 6 articles Zendesk modifiés le 2026-11-23 (Rule 1, Rule 2, Rule 3, PRO Account Rules, Profit Split & Withdrawal, How to Keep Track Of Your Drawdown), lus par l'API publique du centre d'aide.
+- **Gamme du 23/11/2026** : 9 plans `takeprofittrader-{intraday,classic,eod}-{25k,50k,150k}`. Prix 110/150/360, 150/170/465, 160/209/499 $ par mois ; resets 59/89/199, 79/99/249, 89/109/269 $ ; objectif 1 500 / 3 000 / 9 000 ; drawdown 1 000 / 2 000 / 4 500 (Intraday : intraday en Test et en PRO ; Classic : EOD en Test, intraday en PRO ; EOD : EOD partout) ; 3/30, 6/60, 12/120 contrats ; buffer PRO 26 000 / 52 000 / 154 500 ; activation PRO 130 $.
+- **DLL du parcours EOD** (500 / 1 000 / 2 500 $, temps réel, latent et commissions compris) : `breach: account_failed`, pire cas retenu ; « soft breach » (pause au solde de départ ou au-dessus) / « hard breach » (échec en dessous) en notes.
+- **En notes, sans champ** : plafond de profit par jour en PRO (10 000 $, 5 000 $ pour EOD), positions opposées interdites (tous comptes), robots interdits en PRO, copy trading autorisé, PRO+ 90/10 sans buffer.
+- **Plans d'origine** (`takeprofittrader-test-*`, 25K à 150K) : renommés « Test (achat avant le 23/11/2026) », ids et règles du 22/11 inchangés, confirmés par les tableaux « Legacy Accounts » des articles ; restent `public` (liaison des comptes achetés avant). Seule l'inactivité du PRO, règle générale de l'article PRO du 23/11, passe à un jour par mois calendaire sur toutes les versions.
+- **Consistency** : 50 % du profit net et 3 jours minimum en Test sur toute la gamme (article « Rule 5 Be Consistent », texte inchangé depuis le 2026-09-22, relu le 2026-11-28).
+- **Dates** : « 2026-11-23 » = date du changement de gamme et des articles relevés par la veille ; articles relus le 2026-11-28.
+- 75K et 100K ne sont plus vendus (seulement en Legacy). À 50K, un compte saisi avant le catalogue (objectif 3 000, drawdown 2 000) correspond à 4 plans : rien n'est relié au hasard (`veille-2026-11-28-lot6a.spec.ts`).
+## Top One et MyFundedFutures (lot 6b, #1344, 2026-11-28)
+
+- **Top One, Launchpad LP-04 X-HYPER** (page Launchpad lue dans Chrome) : 3 plans `toponefutures-x-hyper-{50k,100k,150k}`, paiement unique 158 / 218 / 298 $ (-50 % avec LAUNCHPAD), reset 69 / 99 / 139 $, pas d'activation, 3 comptes maximum. Évaluation : objectif 4 000 / 8 000 / 12 000, MLL EOD 4 000 / 8 000 / 12 000, DLL hard breach 1 000 / 1 500 / 2 000, 5 / 10 / 15 minis, consistency 50 %, 30 jours. Funded : MLL EOD 3 000 / 4 500 / 6 000, même DLL, 4 / 8 / 12 minis, pas de buffer ni de consistency, payout tous les 5 jours, minimum 50 $, plafond 5 000 / 6 000 / 8 000 $, partage 90 %. Non publiés (null, `needs_review`) : micros, verrouillage du MLL, scaling funded, jours gagnants avant payout. Les règles diffèrent d'X-Ultra (plafond 150K 8 000 au lieu de 9 000) : rien n'est recopié d'X-Ultra au-delà de la page.
+- **Top One, Elite Access** : objectif 6 % dans l'article d'aide du 2026-11-26 (montants gardés), « 4 % » sur l'accueil du 2026-11-28 : les 24 plans Elite Access passent en `needs_review`, les deux sources en notes, à revérifier au prochain relevé.
+- **MyFundedFutures, Pro One Day** (article « Comprehensive Look into Redesigned Pro Plan », relu le 2026-11-28) : plan `myfundedfutures-pro-oneday-50k`, objectif 4 000, MLL EOD 2 000, pas de DLL, pas de consistency, 1 jour, 3 / 30 ; Sim Funded = Pro 50K (« same rules as the Pro 50k ») ; prix non publié (`amount: null`).
+- **MyFundedFutures, Pro** : un seul compte Sim Funded Pro actif par taille depuis le 23/11/2026 (notes) ; phrase « retrait unique jusqu'à 60 % avant le buffer » retirée : absente de l'article et de la page /plans/pro (relue dans Chrome).
+
+## FFF devenue Funded Family One, notes et relectures (lot 6c, #1344, 2026-11-28)
+
+- **Renommage** : fundedfuturesfamily.com redirige (301) vers fundedfamilyone.com ; continuité établie sur la page (« Funded Futures Family LLC, doing business as Funded Family One », « reviews of Funded Futures Family, now Funded Family One », même centre d'aide intercom). `firm.name` « Funded Family One », `website` https://fundedfamilyone.com ; id `fundedfuturesfamily` et `help_center` inchangés (slug `/regles-prop-firm/fundedfuturesfamily-*`, sitemap et liaisons stables).
+- **Prix** (accueil lu dans Chrome, prix réguliers barrés, le prix bas s'applique avec le code FFONE) : Velocity 179 / 265 / 475 / 675 $ par mois (le « 16 $ » était un prix d'appel), Prime 144 / 204 / 319 / 425 $, Premier+ 136,50 / 181,50 / 278,50 / 499 $ (une carte par taille, sans distinction EOD / intraday), S2F Payday 699,99 $ unique, S2F du 20/11 inchangé. Option Max : prix non affiché séparément, `amount: null` gardé. « Premier+ Fast Pass » (45 $ sur le 50K, passage en un jour) : option, pas de plan ajouté.
+- **Topstep** : Back2Funded (réactivation d'un XFA fermé avant le premier payout, 30 jours) 599 / 699 / 829 $, 50 $ de remise avec la DLL, dans `price.notes` des 12 plans classiques. Autres pages relues sans écart chiffré.
+- **BluSky** : le profit au-delà de l'objectif de la Buffer Zone n'est pas transféré au Sim Funded (article « BluLive Buffer Stage »).
+- **TradeDay, UProfit** : pages relues sans changement de règle (promos seulement) ; un témoignage UProfit cite un « new Zero 30k Account » sans aucun détail publié : rien au catalogue, à surveiller.
+- **Lucid** : accueil relu dans Chrome (même configurateur que la relecture #858 du jour), aucun changement.

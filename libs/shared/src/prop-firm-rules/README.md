@@ -59,6 +59,7 @@ Tous documentés dans `schema.json`. Aucun champ du format de départ n'a été 
 | `plan.availability` | `invite_only` pour les plans non vendus au public (LucidMaxx). `discontinued` pour un plan plus vendu : masqué dans les sélecteurs et sur la landing, conservé pour les comptes déjà liés (X-Ultra). |
 | `plan.configuration` | Options du checkout qui distinguent deux plans de même taille. |
 | `price.activation_fee` | Frais d'activation du compte funded (Apex), séparés du prix de l'évaluation. |
+| `phase.profit_target_role` | `advance` : l'objectif sert à passer au palier suivant, pas à retirer (Earn2Trade TCP en LiveSim) ; la progression suit alors le payout. Absent = l'objectif conditionne la sortie de phase ou le versement (#1227). |
 | `phase.max_duration_days` | Accès limité dans le temps (évaluations Apex : 30 jours). |
 | `daily_loss_limit.tiers` | DLL par palier de profit (PA Apex). |
 | `daily_loss_limit.scaling_rule` | DLL dynamique non tabulable (LucidScale : 60 % du pic de profit EOD). |
@@ -79,6 +80,7 @@ Tous documentés dans `schema.json`. Aucun champ du format de départ n'a été 
 | `payout.split_after` | Partage qui change au-delà d'un cumul payé par compte (`split_pct` = avant le seuil). |
 | `payout.max_payouts` | Nombre de payouts avant fermeture ou passage en live. |
 | `payout.safety_net_balance` | Solde sous lequel aucun payout n'est possible (buffer / safety net). |
+| `payout.safety_net_basis` | Sens du safety net (#1228) : `after_payout` = solde à garder après le retrait (seuil de demande = net + `min_amount`), `to_request` = solde minimum pour demander (net seul). Ne renseigner qu'avec une source qui le dit ; absent = traité comme `to_request`. |
 
 ### Lire un drawdown
 
@@ -101,6 +103,7 @@ Les firms changent leurs règles sans prévenir : une règle périmée donne une
 
 - **Date publiée** quand la source en donne une : `dateModified` du JSON-LD (centres d'aide Intercom : Lucid, BluSky, Earn2Trade, MyFundedFutures, Top One, Topstep, FFF), `edited_at` de l'API Zendesk (Take Profit Trader).
 - **Empreinte du contenu** sinon : API du centre d'aide (Phidias), CMS Directus (Bulenox), texte visible de la page (le reste). Le texte est normalisé : sans scripts, sans dates relatives (« Updated over 3 weeks ago »), sans attributs Cloudflare, sans montants au centime ni latences en ms (fils de « payouts récents »).
+- **Nom d'une version remplacée** : le plan en vente garde le nom nu ; une ancienne version garde le même nom suivi d'une parenthèse finale datée (« Accelerate S2F (achat avant le 22/10/2026) », JJ/MM/AAAA ou AAAA-MM-JJ). Le sélecteur de l'app (`programsOf`, #1244) range par famille (nom sans parenthèse finale) : en vente d'abord, puis la version la plus récente. Une parenthèse finale qui n'indique pas une version (ex. « (Static) ») serait prise pour une ancienne version : ne pas en mettre.
 - **Plusieurs versions** : chaque page à empreinte est lue 4 fois et le relevé garde toutes les versions vues. Seule une version jamais vue compte comme une modification ; une page qui sert plusieurs versions (test A/B, nouvelle offre en cours de déploiement, ex. pages de plans MyFundedFutures en octobre 2026) est signalée à part.
 - **Illisibles hors navigateur** (Apex, Tradeify, sites principaux en 403) : listées dans le rapport, à relire dans Chrome lors de la revérification mensuelle.
 

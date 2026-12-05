@@ -361,7 +361,7 @@
   "https://help.blusky.pro/en/articles/12434458-blulive-buffer-stage": {
     "kind": "date",
     "values": [
-      "2026-11-19T20:55:09Z"
+      "2026-11-23T18:50:41Z"
     ],
     "firms": [
       "blusky"
@@ -1079,7 +1079,7 @@
   "https://help.toponefutures.com/en/articles/14595016-elite-access-accounts-overview": {
     "kind": "date",
     "values": [
-      "2026-10-27T15:00:26Z"
+      "2026-11-26T18:19:13Z"
     ],
     "firms": [
       "toponefutures"
@@ -1605,7 +1605,7 @@
   "https://help.topstep.com/en/articles/10490293-daily-loss-limit-in-the-trading-combine-and-express-funded-account": {
     "kind": "date",
     "values": [
-      "2026-06-30T17:30:14Z"
+      "2026-11-23T15:09:16Z"
     ],
     "firms": [
       "topstep"
@@ -1620,7 +1620,7 @@
   "https://help.topstep.com/en/articles/14289835-topstep-pricing-and-payment-questions": {
     "kind": "date",
     "values": [
-      "2026-11-16T19:02:21Z"
+      "2026-11-27T18:22:27Z"
     ],
     "firms": [
       "topstep"
@@ -1665,7 +1665,7 @@
   "https://help.topstep.com/en/articles/8284204-what-is-the-maximum-loss-limit": {
     "kind": "date",
     "values": [
-      "2026-11-19T21:44:01Z"
+      "2026-11-23T16:34:38Z"
     ],
     "firms": [
       "topstep"
@@ -1674,6 +1674,14 @@
       {
         "date": "2026-11-23",
         "modification": "Relecture (lot 5a, #1218) : MLL identique ; « Static Trading Combine » (Labs / produits limités) non couvert, suivi à part."
+      },
+      {
+        "date": "2026-11-27",
+        "modification": "Relecture (#1247) : après le premier payout (et chaque suivant), MLL fixé à 0 $ (solde de départ XFA) ; déclencheur (demande, approbation, versement) non précisé → `locks_on_first_payout: payout` sur les 12 phases funded XFA."
+      },
+      {
+        "date": "2026-11-27",
+        "modification": "Relecture (#1238) : MLL statique des Static Trading Combines (1 000 / 2 000 / 4 000 / 6 000 $) et des XFA Static (sous 0 $, fixé à 0 $ au premier payout)."
       }
     ]
   },
@@ -1740,7 +1748,7 @@
   "https://help.topstep.com/en/articles/8284233-topstep-payout-policy": {
     "kind": "date",
     "values": [
-      "2026-11-22T21:13:57Z"
+      "2026-11-24T20:04:01Z"
     ],
     "firms": [
       "topstep"
@@ -1749,6 +1757,25 @@
       {
         "date": "2026-11-23",
         "modification": "Relecture complète (lot 5a, #1218) : aucune règle modifiée."
+      },
+      {
+        "date": "2026-11-27",
+        "modification": "Relecture (#1247) : « After each Payout » MLL remis à 0 $ (Standard et Consistency) ; même lecture que l'article MLL."
+      }
+    ]
+  },
+  "https://help.topstep.com/en/articles/15520357-topstep-labs": {
+    "kind": "date",
+    "values": [
+      "2026-11-25T21:07:26Z"
+    ],
+    "firms": [
+      "topstep"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-27",
+        "modification": "Lecture (#1238) : Static Trading Combines Labs ajoutés au catalogue (9 plans, needs_review)."
       }
     ]
   },
@@ -2049,6 +2076,10 @@
       {
         "date": "2026-11-23",
         "modification": "Relecture (lot 5c, #1218) : aucune règle modifiée."
+      },
+      {
+        "date": "2026-11-27",
+        "modification": "Relecture (#1247) : à la première DEMANDE de payout, le drawdown remonte au solde de départ → `locks_on_first_payout: request` sur les 8 phases funded Premier+ (EOD et intraday)."
       }
     ]
   },
@@ -2064,6 +2095,10 @@
       {
         "date": "2026-11-23",
         "modification": "Relecture (lot 5c, #1218) : aucune règle modifiée."
+      },
+      {
+        "date": "2026-11-27",
+        "modification": "Relecture (#1247) : drawdown jamais remis à zéro après un payout, reste figé une fois relevé ; tableaux EOD et intraday inchangés."
       }
     ]
   },
@@ -2433,8 +2468,10 @@
     ]
   },
   "https://lucidtrading.com/": {
-    "kind": "hash",
-    "values": [],
+    "kind": "date",
+    "values": [
+      "2026-09-21T14:27:00+00:00"
+    ],
     "firms": [
       "lucid"
     ],
@@ -2442,6 +2479,10 @@
       {
         "date": "2026-11-02",
         "modification": "150K Pro avec DLL : 365 $."
+      },
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : prix catalogue des 68 configurations publiques relevés sur le configurateur (avant coupon de 30 %) ; payouts à la demande liés au DLL ; Daily funded EOD : consistency 30 % ou 40 %."
       }
     ]
   },
@@ -2672,6 +2713,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/11404728-other-trading-activities": {
@@ -2686,6 +2733,10 @@
       {
         "date": "2026-11-22",
         "modification": "Relecture (lot 3) : violation news → pas de payout à la demande pendant 30 jours → note LucidDaily."
+      },
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
       }
     ]
   },
@@ -2696,6 +2747,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890029-lucidpro-evaluation-account": {
@@ -2705,6 +2762,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890069-lucidpro-funded-account": {
@@ -2714,6 +2777,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890092-lucidpro-payouts": {
@@ -2723,6 +2792,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : buffer à garder après le payout (Minimum Balance for $500 Payout = buffer + 500 $) → safety_net_basis after_payout sur LucidPro."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890109-lucidpro-consistency-percentage": {
@@ -2732,6 +2807,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890122-lucidpro-daily-loss-limit": {
@@ -2741,6 +2822,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890136-lucidpro-drawdown": {
@@ -2750,6 +2837,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890148-luciddirect-funded-account": {
@@ -2759,6 +2852,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890164-luciddirect-payout-objectives": {
@@ -2768,6 +2867,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890178-luciddirect-consistency-percentage": {
@@ -2777,6 +2882,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890185-luciddirect-daily-loss-limit": {
@@ -2786,6 +2897,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12890192-luciddirect-drawdown": {
@@ -2795,6 +2912,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account": {
@@ -2804,6 +2927,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12945795-lucidflex-funded-account": {
@@ -2813,6 +2942,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12945796-lucidflex-payouts": {
@@ -2822,6 +2957,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12945805-lucidflex-consistency-percentage": {
@@ -2831,6 +2972,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12945808-lucidflex-scaling-plan": {
@@ -2840,6 +2987,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown": {
@@ -2849,6 +3002,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/15996664-luciddaily-evaluation": {
@@ -2858,6 +3017,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/15997244-luciddaily-funded-account": {
@@ -2872,6 +3037,10 @@
       {
         "date": "2026-11-22",
         "modification": "Relecture (lot 3) : funded intraday par défaut, EOD en option → notes corrigées ; tailles et règles inchangées."
+      },
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
       }
     ]
   },
@@ -2887,6 +3056,10 @@
       {
         "date": "2026-11-22",
         "modification": "Relecture (lot 3, #1218) : aucune règle modifiée."
+      },
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
       }
     ]
   },
@@ -2897,6 +3070,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/15998425-luciddaily-drawdown": {
@@ -2911,6 +3090,10 @@
       {
         "date": "2026-11-22",
         "modification": "Relecture (lot 3) : funded intraday par défaut, EOD en option → notes corrigées."
+      },
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
       }
     ]
   },
@@ -2926,6 +3109,10 @@
       {
         "date": "2026-11-22",
         "modification": "Relecture (lot 3) : « Option 4 » DLL off + EOD en évaluation et en funded, consistency 30/40 % → 8 plans lucid-daily-*eod-funded-eod-* ajoutés (needs_review : blocage du MLL en funded EOD non publié)."
+      },
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
       }
     ]
   },
@@ -2936,6 +3123,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization": {
@@ -2945,6 +3138,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/16226068-lucidpro-customization": {
@@ -2959,6 +3158,10 @@
       {
         "date": "2026-11-22",
         "modification": "Relecture (lot 3) : payouts à la demande avec DLL, trading suspendu après une demande en séance → note de payout LucidPro DLL."
+      },
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
       }
     ]
   },
@@ -2969,6 +3172,12 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://support.lucidtrading.com/en/articles/17327076-new-lucidmaxx-program": {
@@ -2978,11 +3187,18 @@
     ],
     "firms": [
       "lucid"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-28",
+        "modification": "Relecture complète (#858) : aucune règle modifiée."
+      }
     ]
   },
   "https://takeprofittrader.com/": {
     "kind": "hash",
     "values": [
+      "a8972564cf435ac5",
       "6d789037196b9e7b",
       "1a0d7592bb09fda6"
     ],
@@ -3014,7 +3230,7 @@
   "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15169066911133-Rule-2-Do-Not-Exceed-Maximum-Position-Size": {
     "kind": "date",
     "values": [
-      "2025-11-13T17:33:04Z"
+      "2026-11-23T09:04:33Z"
     ],
     "firms": [
       "takeprofittrader"
@@ -3029,7 +3245,7 @@
   "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15169070804125-Rule-1-Hit-Your-Profit-Target": {
     "kind": "date",
     "values": [
-      "2025-11-13T16:36:37Z"
+      "2026-11-23T09:00:18Z"
     ],
     "firms": [
       "takeprofittrader"
@@ -3044,7 +3260,7 @@
   "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15170265979165-Rule-3-Do-Not-Hit-End-Of-Day-EOD-Maximum-Trailing-Drawdown": {
     "kind": "date",
     "values": [
-      "2025-11-13T16:40:27Z"
+      "2026-11-23T09:13:04Z"
     ],
     "firms": [
       "takeprofittrader"
@@ -3089,7 +3305,7 @@
   "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules": {
     "kind": "date",
     "values": [
-      "2026-09-22T12:34:33Z"
+      "2026-11-23T13:15:28Z"
     ],
     "firms": [
       "takeprofittrader"
@@ -3104,7 +3320,7 @@
   "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171820366109-How-to-Keep-Track-Of-Your-Drawdown": {
     "kind": "date",
     "values": [
-      "2025-11-13T20:17:53Z"
+      "2026-11-23T09:21:49Z"
     ],
     "firms": [
       "takeprofittrader"
@@ -3119,7 +3335,7 @@
   "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules": {
     "kind": "date",
     "values": [
-      "2026-10-09T15:06:03Z"
+      "2026-11-23T10:15:09Z"
     ],
     "firms": [
       "takeprofittrader"
@@ -3224,6 +3440,7 @@
   "https://uprofit.com/day-programs": {
     "kind": "hash",
     "values": [
+      "5c4db5c5c9116db6",
       "4d43593d062147a6",
       "dee586fbecb6d697"
     ],
@@ -3627,6 +3844,7 @@
   "https://www.fundedfuturesfamily.com/": {
     "kind": "hash",
     "values": [
+      "bd5e4c0ef7440c9b",
       "e1579bc5b5c0fc46"
     ],
     "firms": [
@@ -3676,6 +3894,7 @@
   "https://www.toponefutures.com/": {
     "kind": "hash",
     "values": [
+      "5cc45cec9308bbfb",
       "e3bda846ea50c516",
       "2a0b5caf55111c5f",
       "57b3f38a59d9941f"
@@ -3693,6 +3912,7 @@
   "https://www.toponefutures.com/launchpad": {
     "kind": "hash",
     "values": [
+      "f44e1cf5d7d5841f",
       "12116144e8f44504",
       "74a71cddbe063afb",
       "ca3f06ba738f932f"
@@ -3714,6 +3934,7 @@
   "https://www.tradeday.com/#pricing": {
     "kind": "hash",
     "values": [
+      "85834d23166bc97c",
       "382d2e4f377d6a99",
       "02013b3518e704c5",
       "dea277ffef61df91"
@@ -3761,7 +3982,7 @@
   "https://help.myfundedfutures.com/en/articles/17573707-comprehensive-look-into-redesigned-pro-plan": {
     "kind": "date",
     "values": [
-      "2026-11-19T23:52:48Z"
+      "2026-11-25T19:23:52Z"
     ],
     "firms": [
       "myfundedfutures"
@@ -3785,6 +4006,96 @@
       {
         "date": "2026-11-23",
         "modification": "Relecture (lot 5b-bis, #1218) : prix identiques ; plus de bascule sans DLL sur Elite Daily et Ignite ; activations Elite ACCESS lues sur les bascules."
+      }
+    ]
+  },
+  "https://help.toponefutures.com/en/articles/17889367-elite-access-static-accounts-overview": {
+    "kind": "date",
+    "values": [
+      "2026-11-08T20:39:29Z"
+    ],
+    "firms": [
+      "toponefutures"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-27",
+        "modification": "Lecture (#1241) : Elite Access Static ajouté au catalogue (8 plans, needs_review)."
+      }
+    ]
+  },
+  "https://help.toponefutures.com/en/articles/17889369-elite-access-static-maximum-loss-limit-evaluation-phase-static": {
+    "kind": "date",
+    "values": [
+      "2026-11-02T15:53:39Z"
+    ],
+    "firms": [
+      "toponefutures"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-27",
+        "modification": "Lecture (#1241) : Elite Access Static ajouté au catalogue (8 plans, needs_review)."
+      }
+    ]
+  },
+  "https://help.toponefutures.com/en/articles/17889370-elite-access-static-maximum-loss-limit-funded-phase-eod-trailing": {
+    "kind": "date",
+    "values": [
+      "2026-11-02T15:53:43Z"
+    ],
+    "firms": [
+      "toponefutures"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-27",
+        "modification": "Lecture (#1241) : Elite Access Static ajouté au catalogue (8 plans, needs_review)."
+      }
+    ]
+  },
+  "https://help.toponefutures.com/en/articles/17889371-elite-access-static-daily-loss-limit-dll": {
+    "kind": "date",
+    "values": [
+      "2026-11-17T22:47:22Z"
+    ],
+    "firms": [
+      "toponefutures"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-27",
+        "modification": "Lecture (#1241) : Elite Access Static ajouté au catalogue (8 plans, needs_review)."
+      }
+    ]
+  },
+  "https://help.toponefutures.com/en/articles/17889372-elite-access-static-evaluation-profit-target": {
+    "kind": "date",
+    "values": [
+      "2026-11-02T15:53:59Z"
+    ],
+    "firms": [
+      "toponefutures"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-27",
+        "modification": "Lecture (#1241) : Elite Access Static ajouté au catalogue (8 plans, needs_review)."
+      }
+    ]
+  },
+  "https://help.toponefutures.com/en/articles/17889378-elite-access-static-payout-requirements": {
+    "kind": "date",
+    "values": [
+      "2026-11-08T20:40:24Z"
+    ],
+    "firms": [
+      "toponefutures"
+    ],
+    "lectures": [
+      {
+        "date": "2026-11-27",
+        "modification": "Lecture (#1241) : Elite Access Static ajouté au catalogue (8 plans, needs_review)."
       }
     ]
   }

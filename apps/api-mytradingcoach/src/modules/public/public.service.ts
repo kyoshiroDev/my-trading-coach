@@ -20,6 +20,10 @@ const CACHE_TTL = 600; // 10 min
 
 // Robots, aperçus de liens et outils d'audit : ils fausseraient le trafic de la landing.
 const BOT_UA = /bot|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|facebookexternalhit|embedly|curl|wget|python|axios|node-fetch/i;
+// Chemin qui n'est pas une page de la landing (fichier : .xml, .php, .txt…) : les pages n'ont
+// jamais d'extension. Un robot qui sonde `/sitemap-1.xml` ou `/index.php/sitemap_index.xml` tombe
+// sur la page 404, dont le script compterait sinon une « visite » (#1363).
+const NOT_A_PAGE = /\.[a-z0-9]{1,5}$/i;
 
 @Injectable()
 export class PublicService {
@@ -98,10 +102,10 @@ export class PublicService {
    * Incrémente le compteur du jour (Europe/Paris) pour (page, source, medium, campagne, navigateur
    * intégré). Un seul
    * `INSERT … ON CONFLICT` : atomique, sans course entre deux visites simultanées.
-   * Robots et UA absents ignorés. Une erreur ne remonte jamais au visiteur.
+   * Robots, UA absents et chemins qui ne sont pas des pages ignorés. Une erreur ne remonte jamais au visiteur.
    */
   async recordLandingVisit(dto: LandingVisitDto, userAgent?: string): Promise<void> {
-    if (!userAgent || BOT_UA.test(userAgent)) return;
+    if (!userAgent || BOT_UA.test(userAgent) || NOT_A_PAGE.test(dto.path)) return;
     const date = new Date(`${todayParis()}T00:00:00Z`);
     const visits = dto.entry ? 1 : 0;
     try {
