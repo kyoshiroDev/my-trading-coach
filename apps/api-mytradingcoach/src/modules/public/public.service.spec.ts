@@ -105,6 +105,21 @@ describe('PublicService', () => {
       expect(mockPrisma.$executeRaw).not.toHaveBeenCalled();
     });
 
+    it('ignore les chemins qui ne sont pas des pages (plans de site sondés par des robots, #1363)', async () => {
+      for (const path of ['/sitemap-1.xml', '/sitemaps/main.xml', '/index.php/sitemap_index.xml', '/app/sitemap_index.xml', '/robots.txt']) {
+        await service.recordLandingVisit({ path, entry: true }, UA);
+      }
+      expect(mockPrisma.$executeRaw).not.toHaveBeenCalled();
+    });
+
+    it('compte toujours les vraies pages, fiches de règles et articles compris', async () => {
+      mockPrisma.$executeRaw.mockResolvedValue(1);
+      for (const path of ['/prop-firm', '/regles-prop-firm/apex-50k', '/blog/revenge-trading', '/outils/taille-de-position']) {
+        await service.recordLandingVisit({ path, entry: true }, UA);
+      }
+      expect(mockPrisma.$executeRaw).toHaveBeenCalledTimes(4);
+    });
+
     it('ne remonte jamais une erreur de base au visiteur', async () => {
       mockPrisma.$executeRaw.mockRejectedValueOnce(new Error('db down'));
       await expect(service.recordLandingVisit({ path: '/', entry: false }, UA)).resolves.toBeUndefined();
