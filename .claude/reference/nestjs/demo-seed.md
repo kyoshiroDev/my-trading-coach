@@ -100,6 +100,12 @@ affichaient **0 $ / 0 trade / 0 compte**. Deux pages qui se contredisent.
 démo s'adresse à des traders de futures prop firm. Plusieurs comptes plutôt qu'un : les
 comptes illimités sont l'une des ancres Premium (`plans.md`).
 
+**Payout passé du compte funded (#1248)** : `demo-data/payout.ts` pose `lastPayoutAt` (date saisie
+du dernier payout, comme le formulaire du compte) sur `Tradeify 50k · Funded` : la plus récente de
+ses séances datée d'au moins 14 jours et suivie d'autres séances. La démo montre ainsi le plancher
+« figé depuis ton payout du … » (`locks_on_first_payout: request`, #696) et un cycle de payout qui
+repart de cette date. Aucun `BrokerPayout` ni montant : le solde reste celui des trades.
+
 **Comptes perdus de la démo (compte perdu, phase 3)** : `demo-data/lost-accounts.ts` ajoute
 `Apex 50k · Éval #1` (FAILED, plancher dépassé), dont l'Apex actif `#2` est la nouvelle tentative,
 et `Lucid 25k · Flex` (ARCHIVED). La démo montre ainsi la ligne « 2 comptes exclus des chiffres » et
