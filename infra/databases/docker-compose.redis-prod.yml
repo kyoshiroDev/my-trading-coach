@@ -1,5 +1,6 @@
 # #1368 : Redis PROD dédié sur le VPS unique (dev garde mtc_redis, db 1, préfixe dev:).
-# Mot de passe dans .env.redis-prod (600, REDISCLI_AUTH), le même que sur l ex-VPS prod.
+# Mot de passe NEUF dans .env.redis-prod (600, REDISCLI_AUTH), identique à REDIS_PASSWORD de
+# /opt/apps/mytradingcoach/prod/.env.production (recopié par infra/bascule-retour/env-adapt.sh).
 services:
   redis-prod:
     image: redis:7.4.12-alpine

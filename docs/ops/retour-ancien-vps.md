@@ -43,6 +43,9 @@ l'heure de Paris. À recaler lors de la fusion des sauvegardes (phase 3).
 3. Postgres A (`infra/bascule-retour/pg-prod-init.sh`) : rôle `mtc_prod` **non superuser** (mot de passe
    aléatoire dans `~/bascule-1368/mtc_prod.pw`, 600), base `mytradingcoach_prod` à lui, `REVOKE CONNECT
    … FROM PUBLIC`, `CONNECT` à `mtc_prod` et `mtc_readonly`, `pg_stat_statements` créée en superuser.
+   Le texte du `CREATE ROLE … PASSWORD` est resté dans `pg_stat_statements` (`log_statement` = none) :
+   mot de passe changé à 21 h 19 UTC puis `pg_stat_statements_reset()`, PgBouncer et `.env.production`
+   mis à jour, contrôle = 0 requête `%role%password%`.
    Retour : `DROP DATABASE mytradingcoach_prod; DROP ROLE mtc_prod;`.
 4. PgBouncer A : entrée `mytradingcoach_prod` passée à `user=mtc_prod … pool_size=25` (sauvegarde
    `docker-compose.yml.bak-20261222-2108-avant-1368`), empreinte SCRAM de `mtc_prod` ajoutée à
@@ -56,7 +59,7 @@ l'heure de Paris. À recaler lors de la fusion des sauvegardes (phase 3).
 6. `/opt/apps/mytradingcoach/prod` : clone au commit servi `fea5729871ce` ; `.env.production` copié de P
    (original gardé dans `~/bascule-1368/env.production.origine-vps-prod`) puis adapté par
    `env-adapt.sh` : `DATABASE_URL` / `DATABASE_DIRECT_URL` en `mtc_prod`, `REDIS_HOST=mtc_redis_prod`,
-   `REDIS_PASSWORD` neuf, `VPS_HOST=51.83.197.230`, `VPS_LABEL=VPS`, plus aucun `VPS_SECONDARY_*`
+   `REDIS_PASSWORD` repris de `.env.redis-prod` (neuf), `VPS_HOST=51.83.197.230`, `VPS_LABEL=VPS`, plus aucun `VPS_SECONDARY_*`
    (l'onglet secondaire de la page Surveillance disparaît).
 7. Images : `docker save mtc_api_prod:fea5729871ce mtc_discord_bot:latest | gzip -1` de P vers
    `docker load` sur A (1 min 37).
@@ -81,22 +84,30 @@ limite les actions docker aux conteneurs `mtc_*` (sinon l'admin peut arrêter ra
 Préalables : Greg a passé le TTL des A `api` et `app` à 60 s depuis au moins 1 h et confirmé l'absence
 d'AAAA ; runbook relu (deploy, security, relecteur).
 
+Interdit entre les étapes 0 et 13 : lancer le workflow manuel « Deploy API prod » (il ne lit pas
+`FREEZE_API_DEPLOY` et recréerait API et worker sur P : deux workers).
+
 | # | Où | Commande | Attendu | Retour arrière |
 |---|---|---|---|---|
-| 0 | GH | `gh variable set FREEZE_API_DEPLOY --body true -R kyoshiroDev/my-trading-coach` | variable à `true` | `--body false` |
+| 0 | GH | `gh variable set FREEZE_API_DEPLOY --body true -R kyoshiroDev/my-trading-coach` ; noter la ligne `ssh-keygen -F 149.202.40.240` du poste (retour arrière du secret, illisible ensuite) | variable à `true` | `--body false` |
 | 1 | P | `/opt/backups/mtc/backup.sh && /opt/backups/offsite.sh` | dump du jour + snapshot B2 `prod` | — |
 | 2 | P | `crontab -l > ~/crontab-<ts>.bak && crontab -r` | plus de sauvegardes ni d'alertes en double | `crontab ~/crontab-<ts>.bak` |
-| 3 | P | `docker stop mtc_discord_bot mtc_api_prod_worker` puis `docker ps` | les deux absents de `docker ps` | `docker start` |
-| 4 | P | `docker stop mtc_api_prod_green mtc_app_prod` (**début de coupure**) | `docker ps` sans API ni app | `docker start` |
-| 5 | L | `ssh P 'docker exec mtc_postgres pg_dump -U mtc_readonly -Fc mytradingcoach_prod' \| ssh A 'bash ~/bascule-1368/import-prod.sh mytradingcoach_prod'` | compteurs identiques à ceux lus sur P juste après l'arrêt | base A ignorée, P relancé |
+| 3 | P | `docker stop mtc_discord_bot mtc_api_prod_worker` | absents de `docker ps` | `docker start` |
+| 4 | P | `docker stop mtc_api_prod_blue mtc_api_prod_green mtc_app_prod` (« No such container » ignoré ; **début de coupure**), puis `docker ps --format '{{.Names}}' \| grep -E 'mtc_(api_prod\|discord_bot\|app_prod)'` | sortie vide | `docker start` de la couleur active, de l'app, du worker, du bot |
+| 4b | P | compteurs `users/trades/accounts/migrations` (requête de `import-prod.sh`) en `psql -U mtc_readonly` | valeurs de référence | — |
+| 5 | L | `ssh P 'docker exec mtc_postgres pg_dump -U mtc_readonly -Fc mytradingcoach_prod' \| ssh A 'bash ~/bascule-1368/import-prod.sh mytradingcoach_prod'` | mêmes compteurs qu'en 4b (restauration en une transaction ; base non vide = refus) | reprise : `DROP DATABASE mytradingcoach_prod` puis relance (le script recrée base, droits, extension) ; sinon P relancé |
 | 6 | L | `ssh P 'docker exec mtc_redis sh -c "redis-cli --no-auth-warning --rdb /tmp/r.rdb >/dev/null && cat /tmp/r.rdb && rm /tmp/r.rdb"' \| ssh A 'bash ~/bascule-1368/redis-import.sh'` | même nombre de clés que `dbsize` sur P | idem |
-| 7 | A | `cd /opt/apps/mytradingcoach/prod && bash infra/deploy-api.sh prod fea5729871ce` | image présente, migration sans effet, blue + worker healthy | `docker stop mtc_api_prod_blue mtc_api_prod_worker` |
-| 8 | A | `docker compose -f docker-compose.discord-bot.yml --env-file .env.production up -d --no-build discord-bot` | bot en ligne sur Discord | `docker stop mtc_discord_bot` |
-| 9 | L | `curl -s --resolve api.mytradingcoach.app:443:51.83.197.230 https://api.mytradingcoach.app/api/health/ready` | `status ok`, sans `-k` | — |
-| 10 | P | relais TCP passthrough `api.`/`app.` → `51.83.197.230:443` dans `/opt/infra/traefik/conf.d/` (fichier `relais-vers-ancien-vps.yml`) | clients au DNS en cache servis par A | supprimer le fichier |
-| 11 | OVH | **Greg** : A `api` et A `app` → `51.83.197.230` | `dig +short` = A | remettre `149.202.40.240` |
+| 7 | A | `docker ps -a --format '{{.Names}}' \| grep -E 'mtc_api_prod\|mtc_discord_bot'` (vide le 22/12), puis `cd /opt/apps/mytradingcoach/prod && bash infra/deploy-api.sh prod fea5729871ce` | image présente, migration sans effet, blue + worker healthy | `docker stop mtc_api_prod_blue mtc_api_prod_worker` |
+| 8 | L | `curl -s --resolve api.mytradingcoach.app:443:51.83.197.230 https://api.mytradingcoach.app/api/health/ready` | `status ok`, sans `-k` | — |
+| 9 | P | `infra/bascule-retour/relais-vers-ancien-vps.yml` copié dans `/opt/infra/traefik/conf.d/` | `curl --resolve api…:443:149.202.40.240` → réponse de A | supprimer le fichier |
+| 9b | A | dump daté de la prod (`pg_dump` en 600 dans `/opt/backups/mtc/`) et ligne `dump_db mytradingcoach_prod prod required` ajoutée à `/opt/backups/mtc/backup.sh` (`.bak` avant) | sauvegarde prod dès la nuit suivante (03:00 UTC) | remettre le `.bak` |
+| 10 | OVH | **Greg** : A `api` et A `app` → `51.83.197.230` | `dig +short` = A | remettre `149.202.40.240` |
+| 11 | A | `docker compose -f docker-compose.discord-bot.yml --env-file .env.production up -d --no-build discord-bot` (après le relais : le bot appelle `https://api.mytradingcoach.app`) | bot en ligne sur Discord | `docker stop mtc_discord_bot` |
 | 12 | GH | `gh secret set PROD_VPS_HOST --env production --body 51.83.197.230` | — | remettre P |
-| 13 | GH | `ssh-keyscan -t ed25519 51.83.197.230` comparé à `~/.ssh/known_hosts` du poste, puis `gh secret set PROD_VPS_KNOWN_HOSTS --env production` | — | remettre l'ancienne ligne |
+| 13 | GH | `ssh-keygen -F 51.83.197.230 \| grep ed25519` (jamais `ssh-keyscan` : fail2ban) puis `gh secret set PROD_VPS_KNOWN_HOSTS --env production` | — | ligne de P notée à l'étape 0 |
+
+Le relais fait arriver ses clients avec l'IP de P (un seul compteur de limitation de débit) : accepté,
+fenêtre courte avec un TTL de 60 s, relais retiré dès que le journal de P ne montre plus de passage.
 
 Le retour arrière global reste possible tant que P n'est pas modifié : arrêter API, worker et bot sur A,
 retirer le relais de P, relancer les conteneurs de P et sa crontab, DNS et secrets remis. Les écritures
@@ -121,6 +132,12 @@ branche. Le dump final reste 30 jours.
 
 ## Phase 5 — nettoyage (J+2 à J+7)
 
+Données sensibles laissées dans `~/bascule-1368/` sur A : le dump de prod de l'étape 5
+(`mytradingcoach_prod.dump`), `env.production.origine-vps-prod` (secrets de P) et `mtc_prod.pw` sont
+supprimés **7 jours après la bascule** (même durée que le retour arrière vers P) ; le dump de répétition
+a été supprimé le 22/12. Les `.bak` de compose et de `userlist.txt` contenant des mots de passe suivent la
+même règle.
+
 Relais de P retiré quand il ne sert plus ; secrets `PROD_VPS_*` remplacés par `VPS_*` dans `cd.yml` et
 `deploy-api-manual.yml`, puis supprimés ; clé `github-actions-mtc-prod` retirée de A ; tout ce qui fait
 confiance à `149.202.40.240` sur A (`mtc-monitor`, `ignoreip` de fail2ban) ; `prefetch-certs-prod.yml`
@@ -134,9 +151,15 @@ P supprimée ; dépôt B2 `prod` gardé ~3 mois ; réinstallation puis résiliat
 
 ## Suivis
 
+- `import-prod.sh` pose `ALTER DEFAULT PRIVILEGES FOR ROLE mtc_prod … TO mtc_readonly` : sur P, aucun
+  droit par défaut n'existait (54 tables sur 54 lisibles par des GRANT explicites).
+- TLS durci de P (`minVersion`, `sniStrict`, suites) : option nommée `mtc-prod@file` à brancher sur les
+  seuls routeurs `api-prod-secure` et `app-prod` — premier point du ticket Traefik v3 (un label sur
+  `docker-compose.prod.yml` casserait le routeur tant que l'option n'existe pas des deux côtés).
 - Traefik de A en v2.11 sans socket proxy, moins durci que celui de P : passage en v3 avec la config de
   `infra/prod/traefik/` (ticket dédié, prioritaire).
-- Rôle Postgres de dev (`mtc_user`, superuser) : à passer en non superuser.
+- Rôle Postgres de dev (`mtc_user`, superuser) : il passe outre le `REVOKE CONNECT` et lit la prod. Ticket
+  dédié, même priorité que Traefik.
 - Mot de passe du `mtc_redis` de A (dev) affiché dans une session le 22/12 : à changer.
 - Mot de passe du Redis de P affiché dans la même session : sans effet sur A (`mtc_redis_prod` a reçu un
   mot de passe neuf avant toute donnée) ; P reste arrêté puis résilié.
