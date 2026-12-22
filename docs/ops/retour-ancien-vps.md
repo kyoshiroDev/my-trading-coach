@@ -81,8 +81,13 @@ limite les actions docker aux conteneurs `mtc_*` (sinon l'admin peut arrêter ra
 
 ## Phase 2 — bascule (≈ 15 min de coupure, décidée « dès que c'est prêt »)
 
-Préalables : Greg a passé le TTL des A `api` et `app` à 60 s depuis au moins 1 h et confirmé l'absence
-d'AAAA ; runbook relu (deploy, security, relecteur).
+Préalables, confirmés par Greg avant l'étape 0 :
+
+- TTL des A `api` et `app` à 60 s depuis au moins 1 h ; aucun AAAA sur `api.` et `app.` ;
+- **aucune restriction par IP liée à `149.202.40.240`** dans Stripe live (clés restreintes), Tradovate,
+  FMP, Anthropic, Resend et B2 (sinon ajouter `51.83.197.230` avant, en gardant l'ancienne pour le
+  retour arrière) : l'étape 8 ne teste ni Stripe ni Tradovate, une clé bridée casserait la prod en silence ;
+- runbook relu (deploy, security, relecteur).
 
 Interdit entre les étapes 0 et 13 : lancer le workflow manuel « Deploy API prod » (il ne lit pas
 `FREEZE_API_DEPLOY` et recréerait API et worker sur P : deux workers).
@@ -115,13 +120,27 @@ faites sur A entre-temps se recopient vers P avec les scripts d'octobre (`git sh
 
 ## Phase 3 — vérifications puis dégel
 
-`/api/health/ready` par le DNS ; connexion avec un vrai compte ; Stripe live → webhooks → renvoi d'un
-événement récent (200) ; `docker logs mtc_api_prod_worker` (crons armés) ; bot en ligne ; Sentry ;
-`docker stats --no-stream` et absence d'`oom_kill` ; sauvegardes unifiées installées (prod requise, dev
-optionnelle, crontab recalée sur UTC) puis `backup.sh`, `offsite.sh`, `restore-test.sh` ; puis
-`gh variable set FREEZE_API_DEPLOY --body false` **après** le merge sur `main` de la PR qui repointe la CD.
+**Le jour même** (la supervision de P s'arrête avec `crontab -r` à l'étape 2) : `infra/monitoring/watch-containers.sh`
+unifié déposé dans `/opt/backups/watch-containers.sh` sur A (`.bak` avant) — `ENV_PROD` sur
+`prod/.env.production`, `CRITICAL` avec `mtc_redis_prod`, `mtc_app_prod`, `mtc_discord_bot`, contrôle
+« une couleur web + le worker » de l'API prod — puis `WATCH_TEST=1` (e-mail reçu) et `WATCH_DRY=1`.
+
+Vérifications : `/api/health/ready` par le DNS ; connexion avec un vrai compte ; Stripe live → webhooks →
+renvoi d'un événement récent (200) ; `docker logs mtc_api_prod_worker` (crons armés) ; bot en ligne ;
+Sentry ; `docker stats --no-stream` et absence d'`oom_kill` ; sauvegardes unifiées installées (prod
+requise, dev optionnelle, crontab recalée sur UTC) puis `backup.sh`, `offsite.sh`, `restore-test.sh`.
+
+**Dégel** (`FREEZE_API_DEPLOY=false`, fin de l'interdiction de promotion et du workflow manuel) : après les
+étapes 12-13 la CD vise déjà A par les secrets ; le dégel attend seulement (1) les vérifications ci-dessus
+et (2) le calcul du **pic mémoire d'un déploiement blue/green sur A** (blue 1,5 Gio + green 1,5 Gio +
+worker 768 Mio, avec dev et les autres projets en marche) face aux 4 Gio d'xmr-trader. S'il ne passe pas,
+les plafonds de dev sont réduits d'abord (`WEB_CONCURRENCY=1`, 1g / 512m). La PR qui renomme les secrets
+`PROD_VPS_*` en `VPS_*` est du nettoyage de phase 5, pas une condition.
 
 ## Phase 4 — suppression de beta (J+1 à J+3)
+
+Préalable : `watch-containers.sh` lit déjà la clé Resend dans `prod/.env.production` (phase 3) ; sinon
+supprimer `/opt/apps/mytradingcoach/beta` couperait toutes les alertes de A sans bruit.
 
 Conteneurs, image et volumes beta ; `DROP DATABASE mytradingcoach_beta` ; entrée PgBouncer ; composes
 `docker-compose.beta.yml` (bases, static) mis de côté en `.bak` ; `/opt/apps/mytradingcoach/beta` et
@@ -163,5 +182,3 @@ P supprimée ; dépôt B2 `prod` gardé ~3 mois ; réinstallation puis résiliat
 - Mot de passe du `mtc_redis` de A (dev) affiché dans une session le 22/12 : à changer.
 - Mot de passe du Redis de P affiché dans la même session : sans effet sur A (`mtc_redis_prod` a reçu un
   mot de passe neuf avant toute donnée) ; P reste arrêté puis résilié.
-- Restrictions par IP liées à `149.202.40.240` côté services externes (clés Stripe restreintes, B2,
-  OVH, Tradovate) : à vérifier par Greg dans chaque console ; rien dans le dépôt ne l'indique.
