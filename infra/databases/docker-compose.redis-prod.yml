@@ -1,0 +1,25 @@
+# #1368 : Redis PROD dédié sur le VPS unique (dev garde mtc_redis, db 1, préfixe dev:).
+# Mot de passe dans .env.redis-prod (600, REDISCLI_AUTH), le même que sur l ex-VPS prod.
+services:
+  redis-prod:
+    image: redis:7.4.12-alpine
+    container_name: mtc_redis_prod
+    restart: unless-stopped
+    env_file: .env.redis-prod
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDISCLI_AUTH\" --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction"]
+    volumes:
+      - redis_prod_data:/data
+    networks:
+      - mtc_network
+    mem_limit: 320m
+    memswap_limit: 320m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  redis_prod_data:
+networks:
+  mtc_network:
+    external: true

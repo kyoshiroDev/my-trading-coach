@@ -1,0 +1,16 @@
+# #1368 : middleware security-headers des routeurs prod (repris de infra/prod/traefik/conf.d/security.yml,
+# SANS le bloc tls.options.default, qui changerait le TLS de tous les sites de ce Traefik).
+http:
+  middlewares:
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        contentTypeNosniff: true
+        referrerPolicy: strict-origin-when-cross-origin
+        frameDeny: true
+        permissionsPolicy: "camera=(), microphone=(), geolocation=()"
+        customResponseHeaders:
+          Server: ""
+          X-Powered-By: ""
