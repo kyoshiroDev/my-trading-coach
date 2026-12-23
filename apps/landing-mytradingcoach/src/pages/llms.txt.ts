@@ -35,7 +35,7 @@ export const GET: APIRoute = () => {
 - Comptes compatibles : connexion au compte Tradovate en lecture seule. Fonctionne avec les comptes d'évaluation et financés des prop firms qui tournent sur Tradovate, et avec les comptes simulés ou réels.
 - Calcule la marge avant le plancher de drawdown et l'objectif, avec les règles de ${PROP_FIRM_CATALOG_FILES.length} prop firms futures, relevées sur leurs sources officielles et datées.
 - Journal de trading (émotions, setups, notes), statistiques et import CSV ; en Premium, coach IA personnel et débrief hebdomadaire.
-- Interface et support en français. Hébergé en France.
+- Interface et support en français. Hébergé dans l'Union européenne (OVH).
 
 ## Pour qui
 - Traders futures francophones en évaluation ou en compte financé chez une prop firm.

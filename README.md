@@ -80,7 +80,6 @@ Stripe, Resend, Tradovate et Discord n'ont besoin de vraies clés que pour teste
 | Branche | Environnement | Déploiement |
 |---|---|---|
 | `dev` | dev.app / dev.api | automatique au push (`ci.yml`) |
-| `beta` | beta.app / beta.api (pré-prod) | automatique au push (`beta.yml`) |
 | `main` | production | automatique après CI verte (`cd.yml`) |
 
 1. Crée ta branche depuis la branche cible.

@@ -1,5 +1,5 @@
-# Front statique PROD — VPS prod 149.202.40.240. Seule l app Angular est ici :
-# landing et admin sont sur Vercel ; app dev/beta et landing dev restent sur l ancien VPS.
+# Front statique PROD — VPS unique 51.83.197.230 (#1368). Compose à part : le compose static historique n est pas touché.
+# conf nginx PARTAGÉE avec l app dev et l admin : nginx/spa-releases.conf (CSP contrôlée par csp-nginx.spec.ts).
 # Publication : infra/deploy-static.sh app-prod … (releases + lien current, voir deploy.md).
 services:
   app-prod:

@@ -3,7 +3,6 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { IN_APP_UA_PATTERN } from '@mtc/shared';
 import { environment as prod } from './environments/environment.production';
-import { environment as beta } from './environments/environment.beta';
 import { environment as dev } from './environments/environment.dev';
 
 // Script inline `register_view` d'index.html : il ne peut rien importer, ce test garde ses
@@ -75,7 +74,7 @@ describe("index.html — register_view dès l'arrivée", () => {
   });
 
   it("URL de l'API de chaque environnement déployé = celle de l'app (environment.*.ts)", async () => {
-    for (const [host, env] of [['app', prod], ['beta.app', beta], ['dev.app', dev]] as const) {
+    for (const [host, env] of [['app', prod], ['dev.app', dev]] as const) {
       const { sent } = await run(`https://${host}.mytradingcoach.app/register`);
       expect(sent[0].url).toBe(`${env.apiUrl}/public/funnel`);
     }

@@ -1,7 +1,7 @@
 name: Checks
 
 # Vérifications communes (lint, typecheck, build, tests, smoke E2E), appelées par
-# ci.yml et beta.yml. Une seule définition : modifier ici modifie les deux pipelines.
+# ci.yml. Une seule définition, réutilisable par un autre pipeline (beta supprimée le 2026-12-22, #1368).
 on:
   workflow_call:
     inputs:

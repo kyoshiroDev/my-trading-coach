@@ -36,7 +36,7 @@
 - **Mise en page de `/register` et `/login`** (oct. 2026, maquette `maquettes/maquette-register-split.html`) :
   `features/auth/auth-layout/`. `mtc-auth-layout` porte la page ; la page projette le contenu de la
   carte (titres, Google, formulaire), le layout ajoute le logo (< 1024 px seulement) et la ligne de
-  confiance en bas de carte (« Lecture seule, aucun ordre passé · Hébergé en France » puis
+  confiance en bas de carte (« Lecture seule, aucun ordre passé · Hébergé dans l'UE » puis
   « Référencé dans l'écosystème NinjaTrader », texte seul, sans lien). Styles communs de la carte :
   `auth-form.css` (dans les `styleUrls` des deux pages). < 1024 px : carte seule (en haut sur
   téléphone, centrée de 600 à 1023 px). ≥ 1024 px : deux colonnes, présentation à gauche, formulaire

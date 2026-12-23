@@ -1,0 +1,16 @@
+# #1368, à déposer dans /opt/infra/traefik/conf.d/ du VPS prod 149.202.40.240 PENDANT la bascule :
+# les clients dont le DNS pointe encore sur l'ancienne IP sont relayés vers l'ancien VPS (TLS de bout
+# en bout, pas de PROXY protocol : l'IP vue par l'API est celle de P). À retirer dès qu'il ne sert plus.
+tcp:
+  routers:
+    relais-retour-1368:
+      rule: "HostSNI(`api.mytradingcoach.app`) || HostSNI(`app.mytradingcoach.app`)"
+      entryPoints: [websecure]
+      service: relais-retour-1368
+      tls:
+        passthrough: true
+  services:
+    relais-retour-1368:
+      loadBalancer:
+        servers:
+          - address: "51.83.197.230:443"

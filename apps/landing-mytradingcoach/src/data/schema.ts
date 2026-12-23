@@ -88,7 +88,7 @@ export const SOFTWARE_APPLICATION = {
     'IA Insights propulsée par Claude',
     'Débrief hebdo automatique chaque dimanche',
     'Analytics\u00a0: win rate, drawdown, heatmap',
-    'Hébergé en France',
+    "Hébergé dans l'Union européenne",
   ],
 };
 

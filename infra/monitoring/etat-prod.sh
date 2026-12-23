@@ -23,8 +23,8 @@ for c in $(docker ps -a --format '{{.Names}}' | grep '^mtc_'); do
   if [ "$h" = unhealthy ] && docker exec "$c" test -f /tmp/drain 2>/dev/null; then echo "   $c : drain en cours (déploiement)"; continue; fi
   if [ "$st" != running ] || [ "$h" = unhealthy ] || [ "$r" != 0 ]; then echo "⚠️  $c : $st, santé $h, $r redémarrage(s)"; fi
 done
-dev_beta=$(docker ps --format '{{.Names}}' | grep -E '^mtc_api_(dev|beta)(_blue|_green|_worker)?$' | tr '\n' ' ')
-echo "API dev/beta en marche : ${dev_beta:-aucune}  $(flag $([ -n "$dev_beta" ] && echo 1) "à arrêter le jour J (docs/ops/jour-j.md)")"
+dev_api=$(docker ps --format '{{.Names}}' | grep -E '^mtc_api_dev(_blue|_green|_worker)?$' | tr '\n' ' ')
+echo "API dev en marche : ${dev_api:-aucune}  $(flag $([ -n "$dev_api" ] && echo 1) "à arrêter le jour J (docs/ops/jour-j.md)")"
 
 echo "--- API prod"
 ready=$(curl -s -o /dev/null -w '%{http_code} %{time_total}' --max-time 5 https://api.mytradingcoach.app/api/health/ready)

@@ -6,6 +6,7 @@
 # PgBouncer de beta (clients actifs, en attente, connexions serveur actives, attente max en s),
 # connexions Postgres, mémoire Redis beta (Mo), requêtes Postgres > 500 ms depuis le début.
 set -uo pipefail
+[ -e /opt/infra/databases/docker-compose.beta.yml ] || { echo "beta supprimée (#1368) : adapter ce script (pool, Redis) à la cible du test avant usage" >&2; exit 1; }
 OUT=${1:?fichier CSV}
 DB=/opt/infra/databases
 PW=$(grep -m1 -oP 'password=\K[^ ,"]+' $DB/docker-compose.yml | head -1)

@@ -4,7 +4,8 @@ Outils de l'audit `docs/audits/capacite-10k.md`. **Non branchés à la CI.**
 
 > ⚠️ **JAMAIS contre la prod.** Uniquement une base / une API **dev** (ou une réplique locale).
 > Le seed refuse toute base dont le nom ne contient pas `dev`, `load` ou `test` ; k6 refuse toute
-> `BASE_URL` autre que `localhost`, `dev.*` ou `beta.*`.
+> `BASE_URL` autre que `localhost` ou `dev.*` — et `dev.*` seulement avec `ALLOW_SHARED_VPS=oui-je-sais` :
+> depuis le 2026-12-22 (#1368), dev tourne sur la même machine que la prod (beta supprimée).
 > Côté API testée : `AI_ENABLED=false`, clés Stripe **test**, pas de connexion Tradovate, Resend
 > neutralisé.
 

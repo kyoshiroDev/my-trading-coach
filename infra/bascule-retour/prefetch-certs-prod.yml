@@ -1,0 +1,12 @@
+# #1368 temporaire : fait émettre (DNS-01) les certificats api. et app. avant la bascule. À retirer après.
+http:
+  routers:
+    prefetch-certs-prod:
+      rule: "Host(`prefetch.invalid`)"
+      entryPoints: [websecure]
+      service: noop@internal
+      tls:
+        certResolver: letsencrypt
+        domains:
+          - main: api.mytradingcoach.app
+          - main: app.mytradingcoach.app

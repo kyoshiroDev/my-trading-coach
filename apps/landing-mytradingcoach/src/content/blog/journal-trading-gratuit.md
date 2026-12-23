@@ -11,7 +11,7 @@ faq:
   - question: "Que doit contenir un bon journal de trading gratuit ?"
     answer: "Des trades illimités, l'import de tes trades depuis ton courtier, des statistiques de base correctes (P&L, win rate sans erreur sur les break-even) et de quoi préparer ta séance."
   - question: "Pourquoi choisir un journal de trading en français ?"
-    answer: "Pour ne pas avoir à traduire les menus et les notions en plus d'apprendre à trader. Avec MyTradingCoach, l'interface et le support sont en français, et les données sont hébergées en France."
+    answer: "Pour ne pas avoir à traduire les menus et les notions en plus d'apprendre à trader. Avec MyTradingCoach, l'interface et le support sont en français, et les données sont hébergées dans l'Union européenne."
   - question: "Qu'est-ce qui est payant dans MyTradingCoach ?"
     answer: "Le Premium ajoute le coach IA personnel, le débrief de ta semaine, les analyses avancées, les alertes et l'anti-tilt en direct (compte Tradovate connecté), et les comptes illimités. Le reste est gratuit."
 ---
@@ -41,7 +41,7 @@ Ma conviction, c'est que le gratuit doit couvrir l'essentiel sans compteur : tr
 
 <h2>Et le français, ce n'est pas un détail</h2>
 <p>
-Quand tu débutes, tu n'as pas besoin de traduire dans ta tête "drawdown", "expectancy" et trois menus en anglais en plus d'apprendre à trader. Un outil pensé en français, avec des données hébergées en France, ça enlève une couche de friction. Et pour la confidentialité de tes performances, savoir où sont stockées tes données, c'est plutôt rassurant.
+Quand tu débutes, tu n'as pas besoin de traduire dans ta tête "drawdown", "expectancy" et trois menus en anglais en plus d'apprendre à trader. Un outil pensé en français, avec des données hébergées dans l'UE, ça enlève une couche de friction. Et pour la confidentialité de tes performances, savoir où sont stockées tes données, c'est plutôt rassurant.
 </p>
 
 <h2>Par où commencer</h2>
@@ -49,5 +49,5 @@ Quand tu débutes, tu n'as pas besoin de traduire dans ta tête "drawdown", "exp
 Le meilleur journal gratuit, c'est celui que tu vas réellement remplir. Donc choisis simple, rapide à alimenter, et sans mur au bout d'un mois. J'ai construit MyTradingCoach exactement dans cet esprit : le plan gratuit donne les trades illimités, le journal, l'historique, l'import, et même un compagnon de session complet. Tu ne paies que si tu veux le coach IA personnel, les analyses avancées, les alertes en direct (compte Tradovate connecté) ou plusieurs comptes.
 </p>
 <p>
-Aucune carte demandée pour le gratuit, hébergement en France, interface en français. Tu peux <a href="{APP_URL}/register">créer ton journal en deux minutes</a> et importer ta première session tout de suite. Si tu débutes vraiment, mon article sur <a href="/blog/journal-trading-debutant">comment tenir un journal quand on commence</a> te donnera le bon point de départ.
+Aucune carte demandée pour le gratuit, hébergement dans l'UE, interface en français. Tu peux <a href="{APP_URL}/register">créer ton journal en deux minutes</a> et importer ta première session tout de suite. Si tu débutes vraiment, mon article sur <a href="/blog/journal-trading-debutant">comment tenir un journal quand on commence</a> te donnera le bon point de départ.
 </p>
