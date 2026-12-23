@@ -5,10 +5,14 @@ import { check } from 'k6';
 
 export const BASE_URL = (__ENV.BASE_URL || '').replace(/\/$/, '');
 if (!BASE_URL) {
-  throw new Error('BASE_URL requis, ex. BASE_URL=https://beta.api.mytradingcoach.app/api');
+  throw new Error('BASE_URL requis, ex. BASE_URL=http://localhost:3001/api');
 }
 if (/\/\/api\.mytradingcoach\.app/.test(BASE_URL) && __ENV.ALLOW_PROD !== 'oui-je-sais') {
-  throw new Error('Cible = PROD refusée. Tester contre beta (voir README).');
+  throw new Error('Cible = PROD refusée (voir README).');
+}
+// VPS unique depuis #1368 : dev.api tourne sur la machine de la prod (beta supprimée).
+if (/\/\/[a-z.]*mytradingcoach\.app/.test(BASE_URL) && __ENV.ALLOW_SHARED_VPS !== 'oui-je-sais') {
+  throw new Error('Cible sur le VPS de la prod refusée sans ALLOW_SHARED_VPS=oui-je-sais (voir README).');
 }
 
 // SCA-B9 : avec LOAD_TEST_KEY (= celle de .env.beta), l'API compte chaque VU comme un client

@@ -1,5 +1,5 @@
 # Front statique PROD — VPS unique 51.83.197.230 (#1368). Compose à part : le compose static historique n est pas touché.
-# conf nginx propre à la prod : nginx/spa-releases-prod.conf (copie de celle de l ex-VPS prod, CSP comprise).
+# conf nginx PARTAGÉE avec l app dev et l admin : nginx/spa-releases.conf (CSP contrôlée par csp-nginx.spec.ts).
 # Publication : infra/deploy-static.sh app-prod … (releases + lien current, voir deploy.md).
 services:
   app-prod:
@@ -8,7 +8,7 @@ services:
     restart: unless-stopped
     volumes:
       - /opt/static/app-prod:/usr/share/nginx/html:ro
-      - /opt/infra/static/nginx/spa-releases-prod.conf:/etc/nginx/conf.d/default.conf:ro
+      - /opt/infra/static/nginx/spa-releases.conf:/etc/nginx/conf.d/default.conf:ro
     tmpfs:
       - /var/cache/nginx
       - /var/run

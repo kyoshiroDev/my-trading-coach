@@ -1,5 +1,7 @@
 #!/bin/bash
-# Dump nocturne des bases dev et beta (ancien VPS). Cron 3 h 00, log /opt/backups/mtc-backup.log.
+# Dump nocturne des bases prod et dev du VPS unique 51.83.197.230 (#1368). Cron greg 3 h 00 UTC,
+# log /opt/backups/mtc-backup.log. Écrit dans /opt/backups/mtc : l'app admin (BackupService,
+# BACKUP_DIR) lit ce dossier.
 set -eo pipefail
 # Dumps créés en 600 : lisibles par leur seul propriétaire.
 umask 077
@@ -26,8 +28,8 @@ dump_db() {
   return 0
 }
 
+dump_db mytradingcoach_prod prod required
 dump_db mytradingcoach_dev  dev  required
-dump_db mytradingcoach_beta beta optional
 
 # Purge : garder 14 jours max
 find "$BACKUP_DIR" -name "*_auto.sql.gz" -mtime +14 -delete

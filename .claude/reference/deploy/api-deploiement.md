@@ -1,5 +1,11 @@
 # API : mémoire, workers, CD ciblé, blue/green, keep-alive
 
+> **⚠️ VPS unique depuis le 2026-12-22 (#1368)** : la prod est revenue sur `51.83.197.230` (l'ex-VPS prod
+> `149.202.40.240` est retiré) et **beta est supprimée**. Ce qui suit sur « le VPS prod », « l'ancien VPS » ou
+> beta décrit l'état d'avant ; l'état courant est dans `.claude/agents/deploy.md` (« Infrastructure ») et
+> `docs/ops/retour-ancien-vps.md`.
+> Compose dev : `mem_limit` 1 Gio par couleur, worker 512 Mio (un seul process en `NODE_ENV=development`).
+
 > Contenu déplacé à l'identique depuis `.claude/agents/deploy.md` le 2026-11-16 (PROMPT-orchestration-agents).
 > Chaque bloc garde son titre d'origine ; « Origine » donne l'agent, la section et la date d'origine (date du titre, sinon premier commit qui l'a écrite).
 

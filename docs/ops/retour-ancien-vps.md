@@ -18,6 +18,19 @@ Règles de cette opération :
   promotion).
 - Avant chaque écriture d'un fichier serveur : copie `.bak-<date UTC à la minute>`.
 
+## Avancement
+
+| Phase | État |
+|---|---|
+| 1 — préparation | faite le 22/12, 21 h 05–21 h 20 UTC |
+| 2 — bascule | faite le 22/12 : coupure effective ≈ 1 min 30 (22 h 11 → 22 h 12 UTC), compteurs identiques (22 users, 682 trades, 16 comptes, 102 migrations ; 206 clés Redis), relais de P posé, secrets `PROD_VPS_*` sur A. DNS `api.` / `app.` passés sur `51.83.197.230` le 23/12 vers 07 h 55 UTC (manager OVH, session de Greg ; TTL 3600, gardé), bot démarré sur A juste après |
+| 3 — vérifications | 23/12, 08 h UTC : `watch-containers.sh` unifié installé (`WATCH_TEST=1` → e-mail 200, `WATCH_DRY=1` → 0 problème) ; `/api/health/ready` par le DNS ; crons du worker (calendrier FMP, news traduites par Anthropic, seed démo, rétention) ; 0 erreur dans les logs de l'API ; pas d'OOM ; 2,66 Go utilisés / 5,09 Go disponibles ; sauvegardes unifiées (`infra/backups/`) installées, `offsite.sh` OK, `restore-test.sh` OK sur le dump prod tiré de B2 (22 users, 681 trades = la prod). Pic d'un déploiement prod : images construites sur le runner, déploiements prod/dev sérialisés par le verrou mémoire → +~450 Mo (couleur green), ≈ 3,2 Go utilisés au pic : condition de dégel remplie. Non faits par la session : connexion avec un vrai compte et renvoi d'un webhook Stripe live (comptes et Stripe live de Greg) |
+| 4 — beta | dépôt : PR #1368 (workflow, compose, configuration Angular, CSP, outils de charge). Serveur : voir « Reste à faire » |
+| 5 — nettoyage | dev réduit dans le dépôt (1 Gio / 512 Mio) ; `infra/prod` réduit à `traefik/` et `ssh/` ; CD sur les secrets `VPS_*` |
+
+Constat du 23/12 : A était éteint du 11/12 au 22/12 11 h UTC (aucun log ni dump entre ces dates, `uptime` du
+22/12) ; rien à rattraper côté sauvegardes (la prod était sur P).
+
 ## État relevé le 22/12 (lecture)
 
 | | A `51.83.197.230` | P `149.202.40.240` |
