@@ -42,7 +42,7 @@ Colonne MTC = ce qui est livré dans le code au 2026-10-06 (vérifié dans le d�
 | Rituel de séance | Pré-session (humeur, objectifs, agenda éco IA) → Session live → Débrief de session | Plans de session avec check-list |
 | IA | Weekly Debrief automatique, IA Insights, chat coach, récap 17h30 (Premium) ; calendrier éco et contexte marché IA (gratuit) | Atlas illimité (Premium, 5 questions en Basic), rapports hebdo et mensuel |
 | Backtest / replay | Non | Oui |
-| Hébergement | France (OVH) | Non précisé (« serveurs sécurisés ») |
+| Hébergement | UE (OVH, Varsovie depuis le 22/12/2026 ; France avant) | Non précisé (« serveurs sécurisés ») |
 | Affiliation | Ambassadeurs : commission récurrente de 20 % (page `/ambassadeur`) | Jusqu'à 30 % à vie |
 
 ## Constats

@@ -3,6 +3,12 @@
 Scénarios du plan scalabilité 10k (`docs/prompts/scalabilite-10k-2026-09-30.md`). **Jamais contre
 la prod** : `common.js` refuse `api.mytradingcoach.app` sauf `ALLOW_PROD=oui-je-sais`.
 
+> ⚠️ **VPS unique depuis le 2026-12-22 (#1368)** : beta est supprimée et dev tourne sur la même machine
+> que la prod. Un test de charge contre `dev.api.` ralentit donc la prod : les scripts refusent toute
+> cible `*.mytradingcoach.app` sans `ALLOW_SHARED_VPS=oui-je-sais`. Jouer le test sur une machine
+> jetable (ou en local), ou avec l'accord de Greg à une heure creuse. Les étapes ci-dessous datent
+> de beta (octobre 2026) : remplacer beta par la cible retenue.
+
 | Script | Scénario | Quand |
 |---|---|---|
 | `smoke.js` | 1 utilisateur, parcours complet (inscription, dashboard, journal, polling) | avant tout le reste |

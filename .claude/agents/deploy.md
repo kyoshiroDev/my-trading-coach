@@ -21,7 +21,7 @@ Appelé comme vérificateur : tu lis seulement le diff de ton domaine (`git diff
 9. Workflow : aucune étape sautée ni seuil baissé pour faire passer au vert ; `concurrency` et environnements inchangés sans raison.
 10. Aucune action sur un VPS, la prod ou Stripe live sans accord explicite de Greg (`decisions.md`) : les commandes sont données à Greg, une par une, avec sauvegarde datée à la minute.
 11. Vérifications post-deploy prévues (section dédiée).
-12. VPS prod partagé avec un autre projet hébergé (2026-11-25) : tout nouveau routeur Traefik doit déclarer `middlewares=security-headers@file`. Ne jamais remettre de middleware sur l'entrypoint `websecure` ni toucher au résolveur secondaire / à l'override réseau du serveur (autre projet hébergé). Ne jamais construire d'image hors limites mémoire sans vérifier la RAM libre : le VPS est partagé.
+12. VPS unique `51.83.197.230` partagé avec d'autres projets de Greg (raijin, xmr-trader, mechlord_nova : ne jamais y toucher) : tout nouveau routeur Traefik MTC déclare `middlewares=security-headers@file`. Ne jamais mettre de middleware sur l'entrypoint `websecure` (il s'appliquerait aux autres projets). Ne jamais construire d'image hors limites mémoire sans vérifier la RAM libre : prod et dev sont sur la même machine.
 
 Réponse, toujours ce format, court :
 ```
@@ -36,64 +36,55 @@ Points pour le relecteur : ce qui sort de mon domaine ou demande un arbitrage
 
 ## Infrastructure
 
-> **Deux VPS depuis la bascule du 2026-10-15 (21 h 14)** :
-> - **VPS prod** `greg@149.202.40.240` (`mtc-prod`) : API prod blue/green + worker, Postgres/PgBouncer/Redis
->   prod, app Angular prod (`app.`), bot Discord, sauvegardes prod. Référence (durcissement, rôles
->   Postgres, sauvegardes, secrets) : `infra/prod/README.md`. Secrets GitHub `PROD_VPS_HOST` / `PROD_VPS_SSH_KEY` / `PROD_VPS_KNOWN_HOSTS`.
->   **Partagé depuis le 2026-11-25 avec un autre projet hébergé**, indépendant (ses bases, réseaux et
->   sauvegardes), qui ne partage que Traefik : en-têtes de sécurité déclarés routeur par routeur
->   (`security-headers@file`), aucun middleware sur l'entrypoint `websecure` ; le résolveur ACME
->   secondaire et le `docker-compose.override.yml` (réseaux) du serveur sont à cet autre projet, jamais
->   supprimés ni recopiés dans le dépôt. 6 vCPU ; limites : API 1,5 Gio par couleur (2 workers),
->   worker 768 Mio, Postgres 1 Gio, Redis 320 Mio, Traefik 384 Mio, images construites sur le runner GitHub
->   (#1290, `infra/ci/ship-image.sh`), builder plafonné `mtc-build` (1,5 Gio, `infra/build-image.sh`) en secours : 4 Gio garantis à l'autre projet (#1286,
->   `reference/deploy/maintenance-vps.md`).
-> - **Ancien VPS** `51.83.197.230` (schéma ci-dessous, dont les lignes prod sont périmées) : API, bases et
->   apps **dev et beta**, plus **landing (`www.`) et admin (`admin.`) de prod**. Secrets `VPS_HOST` / `VPS_SSH_KEY` / `DEV_VPS_KNOWN_HOSTS`.
+> **Un seul VPS depuis le 2026-12-22 (#1368, runbook `docs/ops/retour-ancien-vps.md`)** : la prod est
+> revenue de l'ex-VPS prod `149.202.40.240` (arrêté côté MTC, résilié après le déménagement d'un autre
+> projet de Greg) sur **`greg@51.83.197.230`**, qui porte tout : API prod blue/green + worker, app prod
+> (`app.`), bot Discord, API et app dev, landing (`www.`), admin (`admin.`). **Beta est supprimée**
+> (dump final gardé 30 jours). Secrets GitHub : `VPS_HOST` / `VPS_USER` / `VPS_SSH_KEY` /
+> `DEV_VPS_KNOWN_HOSTS` pour tous les jobs (plus de `PROD_VPS_*`).
 >
-> **Décision (2026-10-16) : landing et admin restent sur l'ancien VPS. Pas de Vercel, pas de changement
-> de DNS pour eux.** Toute mention d'un passage sur Vercel est caduque.
+> - 4 vCPU, 7,7 Go, hôte en **UTC** (crontab en UTC). Partagé avec raijin, xmr-trader et mechlord_nova
+>   (projets de Greg, à ne pas toucher), qui passent par le même Traefik.
+> - Traefik **v2.11** (file provider `/opt/infra/traefik/conf.d`, résolveur `letsencrypt` DNS-01 OVH),
+>   sans socket proxy : passage en v3 durci (config de référence `infra/prod/traefik/`) = #1369.
+> - Postgres 17 partagé : base `mytradingcoach_prod` au rôle **`mtc_prod`** (non superuser), base dev à
+>   `mtc_user` (superuser, à durcir : #1370). Lecture : `mtc_readonly`.
+> - Redis : **`mtc_redis_prod`** dédié à la prod (`infra/databases/docker-compose.redis-prod.yml`,
+>   `noeviction`) ; `mtc_redis` pour dev (db 1, préfixe `dev:`).
+> - Limites : API prod 1,5 Gio par couleur, worker prod 768 Mio, API dev 1 Gio par couleur, worker dev
+>   512 Mio. Images API construites sur le runner GitHub (`infra/ci/ship-image.sh`) ; verrou mémoire
+>   `/tmp/mtc-memoire.lock` partagé par déploiements, sauvegarde hors site et test de restauration :
+>   prod et dev ne se déploient jamais en même temps.
+> - Sauvegardes : `infra/backups/` (dumps prod + dev 3 h UTC, restic → B2 3 h 45, test de restauration
+>   de la prod) ; supervision `infra/monitoring/watch-containers.sh` toutes les 5 min.
 >
-> **L'admin n'a pas d'environnement dev** (ni beta) : un seul site, `admin.mytradingcoach.app`, publié
-> par `cd.yml` depuis `main`. Une modification de l'admin n'est visible en ligne qu'après promotion
-> sur `main` ; avant, la tester en local (`pnpm nx serve admin-mytradingcoach`) contre l'API dev.
+> **L'admin n'a pas d'environnement dev** : un seul site, `admin.mytradingcoach.app`, publié par
+> `cd.yml` depuis `main`. Une modification de l'admin n'est visible en ligne qu'après promotion sur
+> `main` ; avant, la tester en local (`pnpm nx serve admin-mytradingcoach`) contre l'API dev.
 >
-> **Accès SSH de l'admin (page Surveillance, sauvegardes, logs)** : c'est l'API prod qui se connecte, avec
-> **une clé par serveur** (état du 2026-10-17).
-> - Serveur `principal` = `VPS_HOST=149.202.40.240` (`VPS_LABEL=VPS prod`) : clé **`mtc-api-prod-admin`**
->   (`VPS_SSH_KEY_B64`, `VPS_USER=greg`), autorisée chez `greg` **sur le VPS prod seulement**, avec
->   `from="172.16.0.0/12"` (réseau Docker local), `no-agent-forwarding,no-port-forwarding,no-X11-forwarding,no-pty`.
->   Toutes les actions (stats, containers, logs, sauvegardes).
-> - Serveur `secondaire` = `VPS_SECONDARY_HOST=51.83.197.230` (`VPS_SECONDARY_LABEL=VPS dev · beta`),
->   onglet de la page Surveillance (#569) : **lecture seule**, clé dédiée `mtc-api-prod-secondaire-ro`
->   (`VPS_SECONDARY_SSH_KEY_B64`, empreinte d'hôte épinglée par `VPS_SECONDARY_HOST_KEY_SHA256`),
->   utilisateur **`mtc-monitor`** sur l'ancien VPS : `from="149.202.40.240"`, `restrict`, commande forcée
->   `/usr/local/bin/mtc-monitor-ro` qui n'exécute que `/etc/mtc-monitor/allowed-commands` (copie de
->   `infra/vps/mtc-monitor-allowed-commands`, générée depuis `vps-commands.ts`). Actions et logs refusés
->   en 403 par l'API. Sans `VPS_SECONDARY_SSH_KEY_B64`, l'onglet n'est pas proposé.
-> - **`mtc-api-prod-admin` n'est plus autorisée sur l'ancien VPS** (retirée de `~greg/.ssh/authorized_keys`
->   le 2026-10-17) : l'API n'y a plus de shell. Le code ne se rabat jamais sur la clé du principal.
-> - ⚠️ fail2ban de l'ancien VPS (5 échecs / 10 min → ban 1 h) : une clé refusée depuis 149.202.40.240
->   finit par bannir le VPS prod (l'API ne retente plus qu'une fois par minute). Débannir :
->   `sudo fail2ban-client set sshd unbanip 149.202.40.240` (terminal de Greg : Claude ne fait plus de
->   `sudo`). Le VPS prod n'est pas en `ignoreip`.
-> - Rotation des clés : principal → `VPS_SSH_KEY_B64` + `authorized_keys` de greg **sur le VPS prod** ;
->   secondaire → `VPS_SECONDARY_SSH_KEY_B64` + `authorized_keys` de `mtc-monitor` sur l'ancien VPS (avec
->   les options `from=…,command=…,restrict`). Puis redéployer l'API prod (`deploy-api.sh` recrée les
->   conteneurs ; `docker restart` ne relit pas l'env). Procédure détaillée : `docs/ops/maintenance-2026-10-17.md`.
+> **Accès SSH de l'admin (page Surveillance, sauvegardes, logs)** : l'API prod se connecte au VPS avec la
+> clé `VPS_SSH_KEY_B64` (`VPS_HOST=51.83.197.230`, `VPS_LABEL=VPS`, plus de serveur secondaire). Tant que
+> le filtre `mtc-api-admin` (`infra/prod/ssh/`, restreint aux conteneurs `mtc_*`, #1372) n'est pas
+> installé sur le VPS par Greg (sudo), la clé n'y est pas autorisée : la page Surveillance et les
+> sauvegardes manuelles de l'admin échouent (rien de vital). L'utilisateur `mtc-monitor`
+> (`from="149.202.40.240"`, `infra/vps/`) ne sert plus : à supprimer avec l'ex-VPS prod.
 
 ```
-VPS OVH — 51.83.197.230 (user: greg)
-├── mtc_traefik     → reverse proxy + SSL Let's Encrypt
-├── mtc_postgres    → PostgreSQL 17 (partagé prod/dev) — port 5432
-├── mtc_pgbouncer   → PgBouncer connection pooling — port 6432
-├── mtc_redis       → Redis 7.4 (prod en base 0 ; dev doit avoir REDIS_DB=1 + REDIS_PREFIX=dev:)
-├── mtc_api_prod    → NestJS production (/opt/apps/mytradingcoach/prod/)
-└── mtc_api_dev     → NestJS dev      (/opt/apps/mytradingcoach/dev/)
+VPS OVH — 51.83.197.230 (user: greg) — état du 2026-12-23
+├── mtc_traefik                    → reverse proxy + SSL Let's Encrypt (aussi raijin, xmr, mechlord)
+├── mtc_postgres                   → PostgreSQL 17 (prod en mtc_prod, dev en mtc_user)
+├── mtc_pgbouncer                  → PgBouncer (session) — port 6432
+├── mtc_redis_prod / mtc_redis     → Redis prod dédié / Redis dev (db 1, préfixe dev:)
+├── mtc_api_prod_{blue,green,worker} → NestJS prod (/opt/apps/mytradingcoach/prod/)
+├── mtc_api_dev_{blue,green,worker}  → NestJS dev  (/opt/apps/mytradingcoach/dev/)
+├── mtc_app_prod / mtc_app_dev_static / mtc_admin / mtc_landing_{prod,dev} → nginx statiques
+└── mtc_discord_bot                → bot Discord (prod)
 
 Configs infra :
-├── /opt/infra/databases/docker-compose.yml  ← postgres + pgbouncer + redis
-└── /opt/infra/traefik/docker-compose.yml    ← traefik
+├── /opt/infra/databases/docker-compose.yml            ← postgres + pgbouncer + redis dev
+├── /opt/infra/databases/docker-compose.redis-prod.yml ← redis prod (projet compose redis-prod)
+├── /opt/infra/static/                                  ← nginx statiques (app prod : docker-compose.app-prod.yml)
+└── /opt/infra/traefik/docker-compose.yml               ← traefik
 ```
 
 ---
@@ -236,8 +227,7 @@ exec node main.js
 > 5 à 25 min) ; sans lui, GitHub laisse tourner un job bloqué **6 h**. Vu le 07/10 : l'installation
 > de Playwright du smoke E2E bloquée 15 min et plus (étape plafonnée à 5 min depuis). Nouveau job →
 > `timeout-minutes` obligatoire. Les jobs `uses:` (workflow réutilisable) n'en acceptent pas : ce
-> sont les jobs de `checks.yml` qui le portent. Travail direct sur `dev` / `beta` (pas de PR vers
-> elles) : un push = un seul run.
+> sont les jobs de `checks.yml` qui le portent. Sur `dev` (PR mergée) : un push = un seul run.
 >
 > **Images des services de test (2026-10-15)** : postgres et redis des jobs de test sont tirés sur
 > `mirror.gcr.io/library/…` (cache Docker Hub de Google, anonyme, sans secret). Docker Hub puis le
@@ -262,13 +252,19 @@ exec node main.js
 
 Clé SSH écrite par un job (tous les environnements) : toujours `env: SSH_KEY: ${{ secrets.… }}`, contrôle `[ -n "$SSH_KEY" ]`, puis `( umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa )`. Jamais `${{ secrets.* }}` interpolé dans un `run:` : la valeur deviendrait du code shell (#1292).
 
-**Environment `production` :**
-- `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` : ancien VPS (landing et admin de prod ; dev et beta passent par `staging`), fronts publiés en releases par `infra/deploy-static.sh`
-- `PROD_VPS_HOST`, `PROD_VPS_SSH_KEY` : VPS prod (API prod et app prod, `cd.yml` et `deploy-api-manual.yml`) ; même `VPS_USER`
-- `PROD_VPS_KNOWN_HOSTS` : clé d'hôte du VPS prod, une ligne known_hosts (`149.202.40.240 ssh-ed25519 AAAA…`), lue par le job app prod de `cd.yml` à la place de `ssh-keyscan`. Le scan ouvre des connexions sans authentification que fail2ban compte comme des échecs : runner banni, rsync en « Connection timed out » (2026-10-16). À refaire si la clé d'hôte du VPS change (réinstallation).
-- `DEV_VPS_KNOWN_HOSTS` : clé d'hôte de l'ancien VPS (`51.83.197.230 ssh-ed25519 AAAA…`), même rôle pour tous les jobs qui publient dessus (`cd.yml` admin et landing, `ci.yml` app et landing dev, `beta.yml` app beta). **Plus aucun `ssh-keyscan` dans les workflows** : un job sans son secret s'arrête net (« secret … absent »). Secret présent dans `production` (admin et landing de prod) **et** dans `staging` (dev et beta).
+**Un seul VPS depuis le 2026-12-22 (#1368)** : tous les jobs qui publient (API et app prod, admin,
+landing, dev) utilisent `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` et `DEV_VPS_KNOWN_HOSTS` (secrets de dépôt).
+- `DEV_VPS_KNOWN_HOSTS` : clé d'hôte du VPS (`51.83.197.230 ssh-ed25519 AAAA…`), une ligne known_hosts lue
+  à la place de `ssh-keyscan`. Le scan ouvre des connexions sans authentification que fail2ban compte
+  comme des échecs : runner banni, rsync en « Connection timed out » (2026-10-16). **Plus aucun
+  `ssh-keyscan` dans les workflows** : un job sans son secret s'arrête net (« secret … absent »). À
+  refaire si la clé d'hôte change (réinstallation). Nom historique (« DEV ») gardé pour ne pas toucher
+  aux jobs dev.
+- `PROD_VPS_HOST` / `PROD_VPS_SSH_KEY` / `PROD_VPS_KNOWN_HOSTS` : ex-VPS prod, plus lus par aucun
+  workflow ; supprimés une fois la PR #1368 promue sur `main` (avec la clé `github-actions-mtc-prod` du VPS).
 
-**Environment `staging` :** jobs de déploiement dev et beta (`ci.yml` `deploy-*-dev`, `beta.yml` `deploy-*-beta`). Secrets : `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `DEV_VPS_KNOWN_HOSTS`. Aucun secret du VPS prod. `production` ne sert qu'aux jobs de `main` (`cd.yml`, `deploy-api-manual.yml`).
+**Environments** : `production` = jobs de `main` (`cd.yml`, `deploy-api-manual.yml`) ; `staging` = jobs de
+déploiement dev (`ci.yml` `deploy-*-dev`). Beta et `beta.yml` sont supprimés (#1368).
 
 ### Deploy prod VPS
 

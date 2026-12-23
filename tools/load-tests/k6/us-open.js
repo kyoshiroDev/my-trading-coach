@@ -1,6 +1,7 @@
 // Scénario k6 « ouverture US » (PROMPT-136) : 100 → 250 → 500 → 1 000 users simultanés.
 //
-// JAMAIS contre la prod. Le script refuse toute BASE_URL qui ne vise pas localhost, dev ou beta.
+// JAMAIS contre la prod. Le script refuse toute BASE_URL qui ne vise pas localhost ou dev, et dev seulement
+// avec ALLOW_SHARED_VPS=oui-je-sais (VPS unique depuis #1368 : dev tourne sur la machine de la prod).
 //
 //   k6 run -e BASE_URL=http://localhost:3000/api tools/load-tests/k6/us-open.js
 //   k6 run -e BASE_URL=... -e STAGE_MIN=1 ...            # paliers raccourcis (smoke)
@@ -20,8 +21,9 @@ import { check, sleep } from 'k6';
 import { Trend, Rate, Counter } from 'k6/metrics';
 
 const BASE = __ENV.BASE_URL || 'http://localhost:3000/api';
-if (!/^(https?:\/\/(localhost|127\.0\.0\.1)|https:\/\/(dev|beta)\.)/.test(BASE) || /\/\/(api|app)\.mytradingcoach/.test(BASE)) {
-  throw new Error(`BASE_URL refusée (${BASE}) : uniquement localhost, dev.* ou beta.*`);
+if (!/^(https?:\/\/(localhost|127\.0\.0\.1)|https:\/\/dev\.)/.test(BASE) || /\/\/(api|app)\.mytradingcoach/.test(BASE)
+    || (/^https:\/\/dev\./.test(BASE) && __ENV.ALLOW_SHARED_VPS !== 'oui-je-sais')) {
+  throw new Error(`BASE_URL refusée (${BASE}) : uniquement localhost, ou dev.* avec ALLOW_SHARED_VPS=oui-je-sais`);
 }
 const PASSWORD = __ENV.LOAD_PASSWORD || 'LoadTest!2026';
 const STAGE_MIN = Number(__ENV.STAGE_MIN || 5);

@@ -3,7 +3,6 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { createHash } from 'crypto';
 import { environment as prod } from './environments/environment.production';
-import { environment as beta } from './environments/environment.beta';
 import { environment as dev } from './environments/environment.dev';
 
 // CSP de l'app et de l'admin (#1068), servie par infra/static/nginx/spa-releases.conf. Les scripts
@@ -59,7 +58,7 @@ describe('CSP de spa-releases.conf (#1068)', () => {
 
   it("l'API et le WebSocket de chaque environnement déployé sont autorisés", () => {
     const connect = directive('connect-src');
-    for (const env of [prod, beta, dev]) {
+    for (const env of [prod, dev]) {
       expect(connect).toContain(new URL(env.apiUrl).origin);
       expect(connect).toContain(new URL(env.wsUrl).origin.replace(/^https:/, 'wss:'));
     }

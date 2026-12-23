@@ -51,9 +51,10 @@ services:
     environment:
       <<: *api-env
       APP_ROLE: web
-    # 3 workers × 384 Mo de tas + primaire + mémoire native (argon2, Chromium) : 2 Gio.
-    mem_limit: 2g
-    memswap_limit: 2g
+    # VPS unique depuis #1368 (prod sur la même machine) : NODE_ENV=development → un seul process
+    # (pas de cluster), ~220 Mo mesurés le 23/12/2026 ; 1 Gio laisse la marge d'argon2 et de Chromium.
+    mem_limit: 1g
+    memswap_limit: 1g
     labels: *web-labels
 
   api_green:
@@ -63,8 +64,8 @@ services:
     environment:
       <<: *api-env
       APP_ROLE: web
-    mem_limit: 2g
-    memswap_limit: 2g
+    mem_limit: 1g
+    memswap_limit: 1g
     labels: *web-labels
 
   worker:
@@ -77,8 +78,9 @@ services:
       # Un seul process, files BullMQ seulement : pas de cluster hors NODE_ENV=production, donc pas
       # de crons (IS_CRON_WORKER=false).
       WEB_CONCURRENCY: "1"
-    mem_limit: 1g
-    memswap_limit: 1g
+    # ~155 Mo mesurés le 23/12/2026 (VPS unique, #1368).
+    mem_limit: 512m
+    memswap_limit: 512m
     labels:
       - "traefik.enable=false"
 

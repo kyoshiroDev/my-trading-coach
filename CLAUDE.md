@@ -84,7 +84,7 @@ Avant de coder : lire les agents de la 2ᵉ colonne pour **chaque** ligne qui co
 ## 🚦 Workflow obligatoire
 
 ### Branche de départ
-- **Tout** (feature, bug, optimisation, perf, refactor, dette, docs, CI…) → branche depuis `origin/dev` à jour (worktree dédié), livrée sur `dev`, puis `dev` → `main`. `beta` n'est plus utilisée pour les fonctionnalités (décision du 2026-11-08) : inutile de demander « nouvelle feature ou pas ? ».
+- **Tout** (feature, bug, optimisation, perf, refactor, dette, docs, CI…) → branche depuis `origin/dev` à jour (worktree dédié), livrée sur `dev`, puis `dev` → `main`. `beta` n'est plus utilisée pour les fonctionnalités (décision du 2026-11-08), et l'environnement beta est supprimé depuis le 2026-12-22 (#1368) : inutile de demander « nouvelle feature ou pas ? ».
 - **Tout prompt passe par l'agent `relecteur`** : il valide, fait corriger et dirige la session (et les autres agents). **Aucun push tant qu'il n'a pas rendu « OK à 100 % »** (aucune correction restante, aucune question ouverte pour Greg). À 100 % → on pousse et on ouvre la PR vers `dev`, sans attendre de « OK push » de Greg. La PR `dev` → `main` n'est ouverte que sur demande explicite de Greg. **Merge** (merge commit, jamais squash) : les PR vers `dev` sont mergées par la session (conflits résolus, relecteur « OK à 100 % », CI verte, une PR à la fois en attendant la fin de la CI/CD de `dev` ; décision du 2026-11-21) ; la PR `dev` → `main`, seul Greg la merge.
 
 ### Avant de coder
@@ -120,17 +120,18 @@ Quand Greg prend une nouvelle décision, ajoute-la en haut de `.claude/decisions
 Production
 ├── www.mytradingcoach.app       ← Landing (VPS/Nginx derrière Traefik ; l'apex redirige en 301 vers www)
 ├── admin.mytradingcoach.app     ← Admin Angular (VPS/Nginx derrière Traefik)
-├── app.mytradingcoach.app       ← App Angular (VPS prod/Nginx derrière Traefik)
-└── api.mytradingcoach.app       ← NestJS (VPS prod OVH Docker)
+├── app.mytradingcoach.app       ← App Angular (VPS/Nginx derrière Traefik)
+└── api.mytradingcoach.app       ← NestJS (VPS OVH Docker, blue/green)
 
 Dev
 ├── dev.app.mytradingcoach.app   ← App Angular dev (VPS/Nginx derrière Traefik)
 └── dev.api.mytradingcoach.app   ← NestJS dev (VPS OVH port 3001)
 ```
 
-Deux VPS OVH : **VPS prod** `149.202.40.240` (api., app., bases et Redis prod) et **ancien VPS**
-`51.83.197.230` (dev, beta, landing www. et admin). Landing et admin restent sur l'ancien VPS :
-**pas de Vercel**. L'admin n'a **pas d'environnement dev** (il part de `main` seulement).
+Un seul VPS OVH depuis le 2026-12-22 (#1368) : **`51.83.197.230`** porte prod (api., app., base et
+Redis prod, bot), dev, landing www. et admin ; l'ex-VPS prod `149.202.40.240` est retiré, **beta est
+supprimée**. Landing et admin : **pas de Vercel**. L'admin n'a **pas d'environnement dev** (il part de
+`main` seulement).
 Détails : `.claude/agents/deploy.md`.
 
 ---

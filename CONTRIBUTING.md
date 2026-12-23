@@ -66,7 +66,7 @@ un sous-composant. Fichiers encore au-dessus, à découper quand on y retouche :
 |---|---|---|
 | Tout : nouvelle feature, bug, optimisation, perf, refactor, dette, docs, CI… | `dev` | `dev`, puis `dev` → `main` |
 
-`beta` n'est plus utilisée pour les fonctionnalités. Jamais de push direct sur `main`.
+`beta` est supprimée depuis le 2026-12-22 (#1368). Jamais de push direct sur `main`.
 
 Circuit de chaque prompt (`.claude/commands/tache.md`, `/tache`) : routage des agents par le tableau de `CLAUDE.md` → travail → agents vérificateurs du domaine en parallèle sur le diff → `relecteur` en dernier, qui tranche et rend « OK à 100 % » seulement quand chaque domaine touché a un verdict conforme (revérifié après correction) → push, PR vers `dev` avec une section « Vérificateurs », CI suivie jusqu'au vert.
 
