@@ -56,7 +56,7 @@ export const FAQ: readonly FaqItem[] = [
   {
     question: 'Où sont hébergées mes données\u00a0?',
     answer:
-      "Ta base de données est hébergée en France chez OVH. Tes données ne sont jamais vendues. Seuls nos prestataires techniques en reçoivent ce qu'il faut pour faire tourner le service\u00a0: paiement, envoi d'e-mails, analyse par IA, surveillance des erreurs et sauvegardes chiffrées. La liste complète est dans la politique de confidentialité. Pour l'IA, on utilise l'API de Claude (Anthropic)\u00a0: selon la fonction, elle reçoit tes trades, tes notes et le nom de tes comptes, jamais ton nom ni ton e-mail, et ses conditions commerciales lui interdisent d'entraîner ses modèles sur ces données.",
+      "Ta base de données est hébergée dans l'Union européenne, chez OVH (serveur situé en Pologne). Tes données ne sont jamais vendues. Seuls nos prestataires techniques en reçoivent ce qu'il faut pour faire tourner le service\u00a0: paiement, envoi d'e-mails, analyse par IA, surveillance des erreurs et sauvegardes chiffrées. La liste complète est dans la politique de confidentialité. Pour l'IA, on utilise l'API de Claude (Anthropic)\u00a0: selon la fonction, elle reçoit tes trades, tes notes et le nom de tes comptes, jamais ton nom ni ton e-mail, et ses conditions commerciales lui interdisent d'entraîner ses modèles sur ces données.",
   },
   {
     question: "J'ai un code partenaire, comment ça marche\u00a0?",

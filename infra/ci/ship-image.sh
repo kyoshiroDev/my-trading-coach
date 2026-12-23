@@ -4,7 +4,7 @@
 #
 # Le tar vient de `docker buildx build --output type=docker,dest=…` (cd.yml, ci.yml). Il est compressé
 # en zstd et envoyé par UNE seule connexion SSH (fail2ban), clé d'hôte épinglée (~/.ssh/known_hosts
-# rempli par le job depuis PROD_VPS_KNOWN_HOSTS / DEV_VPS_KNOWN_HOSTS). Sur le VPS, `docker load`
+# rempli par le job depuis DEV_VPS_KNOWN_HOSTS, VPS unique depuis #1368). Sur le VPS, `docker load`
 # tourne sous le verrou mémoire (#1286) : jamais pendant la sauvegarde hors site.
 # Aucun identifiant de registre : l'image ne quitte jamais le runner que vers le VPS.
 set -euo pipefail

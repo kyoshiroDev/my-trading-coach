@@ -11,7 +11,7 @@ if (/\/\/api\.mytradingcoach\.app/.test(BASE_URL) && __ENV.ALLOW_PROD !== 'oui-j
   throw new Error('Cible = PROD refusée (voir README).');
 }
 // VPS unique depuis #1368 : dev.api tourne sur la machine de la prod (beta supprimée).
-if (/\/\/[a-z.]*mytradingcoach\.app/.test(BASE_URL) && __ENV.ALLOW_SHARED_VPS !== 'oui-je-sais') {
+if ((/\/\/[a-z0-9.-]*mytradingcoach\.app/i.test(BASE_URL) || /\/\/51\.83\.197\.230/.test(BASE_URL)) && __ENV.ALLOW_SHARED_VPS !== 'oui-je-sais') {
   throw new Error('Cible sur le VPS de la prod refusée sans ALLOW_SHARED_VPS=oui-je-sais (voir README).');
 }
 
