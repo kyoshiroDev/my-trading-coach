@@ -183,6 +183,11 @@ P supprimée ; dépôt B2 `prod` gardé ~3 mois ; réinstallation puis résiliat
 
 ## Suivis
 
+- #1373 : retrait de `bdd_beta` (API, admin) et effacement du dump beta final, le 21/01/2027.
+- #1374 : secrets GitHub par environnement, clé B2 sans droit de suppression.
+- #1375 : branche morte beta du script inline `mtc-register-view` (hash CSP).
+- Hébergement : serveur à Varsovie (Pologne, UE) ; textes publics en « hébergé dans l'UE » (`decisions.md`, 2026-12-23).
+
 - `import-prod.sh` pose `ALTER DEFAULT PRIVILEGES FOR ROLE mtc_prod … TO mtc_readonly` : sur P, aucun
   droit par défaut n'existait (54 tables sur 54 lisibles par des GRANT explicites).
 - TLS durci de P (`minVersion`, `sniStrict`, suites) : option nommée `mtc-prod@file` à brancher sur les
