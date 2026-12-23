@@ -81,8 +81,6 @@ const rows: Row[] = [
   // brokers passent par l'import IA, réservé au Premium (cf. plans.md).
   { label: 'Import CSV tout broker', free: 'brokers reconnus', premium: '+ import IA',
     rivals: [yes('Gratuit'), yes('Gratuit'), txt('Tradovate + 1 autre')] },
-  { label: 'Hébergé en France 🇫🇷', free: true, premium: true,
-    rivals: [false, false, false] },
   { label: 'Prix mensuel', price: true, free: '0 €', premium: `${PREMIUM_PRICE_EUR.monthly} €`,
     rivals: [txt('Basic 0 € · Premium 19 €'), txt('Basic 0 € · Pro 17,99 € · Platinum 25,99 €'), txt('Free 0 € · Pro 15 € · Max 29 €')],
     othersLabel: '0 € · 15 à 29 €' },

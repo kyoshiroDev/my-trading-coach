@@ -26,6 +26,7 @@
 - Noms de prop firms dans les posts (rester général), sauf dans l'app et le catalogue.
 - Prix en dur hors `@mtc/shared` ; prix dans les posts et les pubs.
 - Le compte Instagram a déjà été sanctionné par Meta : rien qui ressemble à du trading « facile » ou à une promesse.
+- « Hébergé en France » / « données en France » depuis le 2026-12-23 (#1368) : le serveur est à Varsovie. Formule : « hébergé dans l'UE » ; « Fait en France » (l'entreprise) reste juste. Jamais d'affirmation sur l'hébergement des concurrents sans source.
 
 ## Offre actuelle (valeurs exactes dans `@mtc/shared`)
 - Gratuit, trades illimités. 14 jours de Premium offerts à l'inscription, sans carte.
